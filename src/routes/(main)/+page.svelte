@@ -71,6 +71,31 @@
     /** Below this number of visible nodes, every visible node shows its label */
     const MAX_NODES_FOR_ALL_LABELS = 150;
 
+    /** Number of visible nodes, including those revealed by "extra degree" despite a search or filter */
+    let visibleNodeCount = $derived.by(() => {
+        let hidden = graphViewState.hiddenNodes;
+        let revealedAndHidden = 0;
+        for (const id of graphViewState.revealedNodes) {
+            if (hidden.has(id)) revealedAndHidden++;
+        }
+        return allNodes.size - hidden.size + revealedAndHidden;
+    });
+
+    /** Label font size in px: LABEL_SIZE.MAX when zoomed in, down to LABEL_SIZE.MIN when zoomed out */
+    const LABEL_SIZE = { MIN: 10, MAX: 14 };
+
+    /**
+     * Label size for a camera zoom ratio (1 = initial view, smaller = zoomed in)
+     * @param {number} ratio
+     * @return {number}
+     */
+    function labelSizeForZoomRatio(ratio) {
+        const zoomedIn = 0.35;  // at or below this ratio: full size
+        const zoomedOut = 1.2;  // at or above this ratio: minimum size
+        const t = Math.min(1, Math.max(0, (ratio - zoomedIn) / (zoomedOut - zoomedIn)));
+        return Math.round(LABEL_SIZE.MAX - t * (LABEL_SIZE.MAX - LABEL_SIZE.MIN));
+    }
+
     /** With "extra degree" on a biblical node, label the co-quotations shared by at least this many passages */
     const CO_QUOTATION_LABEL_MIN_COUNT = 2;
 
@@ -217,6 +242,20 @@
 
             // Handler for clicking outside the nodes
             sigma.on('clickStage', stageClickHandler)
+
+            // Labels slightly smaller when zoomed out, full size when zoomed in
+            const camera = sigma.getCamera();
+            /** @type {number|null} */
+            let currentLabelSize = null;
+            function updateLabelSize() {
+                const size = labelSizeForZoomRatio(camera.getState().ratio);
+                if (size !== currentLabelSize) {
+                    currentLabelSize = size;
+                    sigma.setSetting('labelSize', size);
+                }
+            }
+            camera.on('updated', updateLabelSize);
+            updateLabelSize();
         }
     })
 
@@ -370,6 +409,15 @@
                 return {
                     ...node,
                     forceLabel: true,
+                    zIndex: 10
+                };
+            }
+
+            // While a node is selected, only the chosen labels are shown (no automatic labels)
+            if (graphViewState.currentSelection !== null) {
+                return {
+                    ...node,
+                    label: null,
                     zIndex: 10
                 };
             }
@@ -578,7 +626,7 @@
 
 <div id="extra-panel">
     <p class="italic">
-        Nodes: {graphViewModel.getMetadataForDataset().totalNodes - graphViewState.hiddenNodes.size} (total: {graphViewModel.getMetadataForDataset().totalNodes}).
+        Nodes: {visibleNodeCount} (total: {graphViewModel.getMetadataForDataset().totalNodes}).
     </p>
     <p>
         Site developed by <a href="https://chc.au.dk" target="_blank"><br />Center for Humanities Computing</a>
