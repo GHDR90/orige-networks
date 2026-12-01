@@ -72,6 +72,25 @@
         return graphViewModel.getDetailsFromNodeID(graphViewState.currentSelection);
     });
 
+    /** Minimum number of shared passages for a co-quotation to be listed in the details panel */
+    const CO_QUOTATION_MIN_COUNT = 2;
+
+    /**
+     * For a selected biblical quotation: the other quotations cited in the same passages,
+     * with the number of passages they share.
+     * @type {{ listed: { id: string, reference: string, count: number }[], onceOnly: number }|null}
+     */
+    let selectedCoQuotations = $derived.by(() => {
+        if (graphViewState.currentSelection === null || selectedNodeDetails?.data.type === "main") {
+            return null;
+        }
+        let all = graphViewModel.getCoQuotationsFromNodeID(graphViewState.currentSelection);
+        return {
+            listed: all.filter(item => item.count >= CO_QUOTATION_MIN_COUNT),
+            onceOnly: all.filter(item => item.count < CO_QUOTATION_MIN_COUNT).length
+        };
+    });
+
     function generatePanelHeaderWithFilterCount(header, filterType) {
         let count = queryState.filters.filter(f => filterType === f.type).length;
         if (count === 0) {
@@ -403,6 +422,20 @@
                 .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
                 .sort((a, b) => a.localeCompare(b))
                 .join(', '))}
+
+            {#if selectedCoQuotations}
+                {@render info(
+                    "Most often quoted with (number of shared passages)",
+                    selectedCoQuotations.listed
+                        .map(item => `${item.reference} (${item.count})`)
+                        .join(', ')
+                )}
+                {#if selectedCoQuotations.onceOnly > 0}
+                    <p class="details-value italic">
+                        {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
+                    </p>
+                {/if}
+            {/if}
         {/if}
 
     </Panel>
