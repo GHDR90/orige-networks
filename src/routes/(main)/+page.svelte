@@ -245,6 +245,7 @@
 
             // Labels slightly smaller when zoomed out, full size when zoomed in
             const camera = sigma.getCamera();
+            /** @type {number|null} */
             let currentLabelSize = null;
             function updateLabelSize() {
                 const size = labelSizeForZoomRatio(camera.getState().ratio);
