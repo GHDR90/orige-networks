@@ -64,7 +64,7 @@ Example:
 
 ![Figure 5](https://github.com/user-attachments/assets/c12e50b7-4e7b-4d36-b7ff-c5b349b591b6)
 
-If you click on a single node, you will see that another button appears, called “**Show extra degree of neighbours**”. If you click on that you will visualise other nodes that are related to your primary node via its attachments (either biblical references or Origen’s work references). Another possible use of this function regards the visualisation of all biblical passages connected to a specific verse (e.g., those associated with Heb 1:3). First, the verse must be searched using the free-text bar. After clicking on Heb 1:3 node, clear the search field and click on “show extra degree of neighbours.” The interface will then display all biblical citations linked to that passage, allowing users to explore its broader intertextual network.
+If you click on a single node, you will see that another button appears, called “**Show extra degree of neighbours**”. If you click on that you will visualise other nodes that are related to your primary node via its attachments (either biblical references or Origen’s work references). Another possible use of this function regards the visualisation of all biblical passages connected to a specific verse (e.g., those associated with Heb 1:3). First, search the verse using the free-text bar, click on the Heb 1:3 node and tick “show extra degree of neighbours.” The interface will then display all biblical citations linked to that passage, allowing users to explore its broader intertextual network. Only the verses quoted together with it in at least two passages are labelled; the full list, with the number of shared passages, appears in the panel on the left.
 
 Example:
 

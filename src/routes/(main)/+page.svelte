@@ -51,6 +51,8 @@
      * @prop {Set<string>} fadedNodes
      * @prop {boolean} unfadeRelatedNodes
      * @prop {boolean} showHiddenNeighbors
+     * @prop {Set<string>} revealedNodes
+     * @prop {Set<string>} labelledNodes
      */
 
     /**
@@ -61,8 +63,16 @@
         hiddenNodes: new Set(),
         fadedNodes: new Set(),
         unfadeRelatedNodes: false,
-        showHiddenNeighbors: false
+        showHiddenNeighbors: false,
+        revealedNodes: new Set(),
+        labelledNodes: new Set()
     });
+
+    /** Below this number of visible nodes, every visible node shows its label */
+    const MAX_NODES_FOR_ALL_LABELS = 150;
+
+    /** With "extra degree" on a biblical node, label the co-quotations shared by at least this many passages */
+    const CO_QUOTATION_LABEL_MIN_COUNT = 2;
 
     /** @type {{data: NodeObject, doctrines: string[], neighbors: Set<string>}|null} */
     let selectedNodeDetails = $derived.by(() => {
@@ -245,20 +255,27 @@
 
         untrack(() => {
             clearFadedViewState();
+            graphViewState.revealedNodes = new Set();
+            graphViewState.labelledNodes = new Set();
+
             if (graphViewState.currentSelection === null) {
                 render();
                 return;
             }
 
+            const selection = graphViewState.currentSelection;
             let shown = new Set();
-            shown.add(graphViewState.currentSelection);
+            shown.add(selection);
             let neighbors = new Set();
 
             // Show immediate neighbors
-            graphViewModel.graph.forEachNeighbor(graphViewState.currentSelection, (neighbor, attributes) => {
+            graphViewModel.graph.forEachNeighbor(selection, (neighbor, attributes) => {
                 neighbors.add(neighbor);
                 shown.add(neighbor);
             });
+
+            // Labels: the selected node and its direct neighbors
+            let labelled = new Set(shown);
 
             if (graphViewState.unfadeRelatedNodes) {
                 // Show neighbors of depth 2
@@ -267,8 +284,21 @@
                         shown.add(adjecentNeighbor);
                     });
                 }
+
+                // Make the extra degree visible even when a search or filter has hidden those nodes
+                graphViewState.revealedNodes = shown;
+
+                // For a biblical node, label only the verses quoted with it in several passages
+                // (labelling the many one-off co-quotations would make the view unreadable)
+                if (graphViewModel.graph.getNodeAttribute(selection, 'data').type !== "main") {
+                    labelled = new Set([selection]);
+                    for (const item of graphViewModel.getCoQuotationsFromNodeID(selection, CO_QUOTATION_LABEL_MIN_COUNT)) {
+                        labelled.add(item.id);
+                    }
+                }
             }
 
+            graphViewState.labelledNodes = labelled;
             graphViewState.fadedNodes = allNodes.difference(shown);
 
             render();
@@ -301,11 +331,14 @@
 
         // nodeReducer and edgeReducer callback params vary from the documentation. :-(
 
+        const visibleNodeCount = allNodes.size - graphViewState.hiddenNodes.size;
+        const showAllLabels = graphViewState.currentSelection === null && visibleNodeCount <= MAX_NODES_FOR_ALL_LABELS;
+
         // Applies pre-render formatting for nodes
         sigma.setSetting('nodeReducer', (id, node) => {
 
-            // Hides irrelevant nodes (based on filter/search)
-            if (graphViewState.hiddenNodes.has(id)) {
+            // Hides irrelevant nodes (based on filter/search), unless revealed by "extra degree"
+            if (graphViewState.hiddenNodes.has(id) && !graphViewState.revealedNodes.has(id)) {
                 return {
                     ...node,
                     hidden: true
@@ -330,6 +363,15 @@
                     label: null,
                     zIndex: 1
                 }
+            }
+
+            // Labels for the neighborhood of the selected node, or for every node when only a few are visible
+            if (graphViewState.labelledNodes.has(id) || showAllLabels) {
+                return {
+                    ...node,
+                    forceLabel: true,
+                    zIndex: 10
+                };
             }
 
             // Everything else shown as usual
