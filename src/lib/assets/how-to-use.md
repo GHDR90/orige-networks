@@ -38,6 +38,8 @@ Example:
 
 ![Picture3](https://github.com/user-attachments/assets/92bd16df-0fc9-4c27-9483-9a36b307f222)
 
+For biblical nodes, the box also lists the biblical quotations **most often quoted together with it** in the same Origenian passages, with the number of passages they share in brackets (e.g., for 1Cor 1:30: John 14:6 (21), Eph 2:14 (10), John 1:1 (9)…). Only quotations shared by at least two passages are listed; the box indicates how many others appear together with it only once. This shows at a glance which verses Origen habitually associates with the selected one.
+
 If you click on a passage from Origen’s works (blue nodes, e.g. Princ. 1.3.8) the box will show you the related doctrines and biblical quotation(s). 
 
 Example:

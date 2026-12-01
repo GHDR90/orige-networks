@@ -208,6 +208,37 @@ class GraphViewModel {
     }
 
     /**
+     * For a biblical quotation node, counts the other biblical quotations that are
+     * cited in the same Origenian passages (co-quotations).
+     * Each passage is counted once per pair, so `count` is the number of passages
+     * in which both quotations appear together.
+     * @param {string} nodeID - ID of a quotation node ("quotedWork")
+     * @param {number} minCount - Only return co-quotations shared by at least this many passages
+     * @return {{ id: string, reference: string, count: number }[]} - Sorted by count (desc), then reference
+     */
+    getCoQuotationsFromNodeID(nodeID, minCount = 1) {
+        /** @type {Map<string, number>} */
+        const counts = new Map();
+
+        for (const passageID of this.graph.neighbors(nodeID)) {
+            for (const otherID of this.graph.neighbors(passageID)) {
+                if (otherID === nodeID) {
+                    continue;
+                }
+                counts.set(otherID, (counts.get(otherID) ?? 0) + 1);
+            }
+        }
+
+        return Array.from(counts, ([id, count]) => ({
+                id,
+                reference: this.graph.getNodeAttribute(id, 'data')?.reference ?? id,
+                count
+            }))
+            .filter(item => item.count >= minCount)
+            .sort((a, b) => b.count - a.count || a.reference.localeCompare(b.reference));
+    }
+
+    /**
      * Gets all neighbors belonging to the node
      * @param {string} nodeID
      * @return {string[]}
