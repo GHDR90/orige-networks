@@ -141,6 +141,35 @@
     /** @type {HTMLDivElement} */
     let container;
 
+    // Keeps the details panel above the search/filter panel, so the two never overlap.
+    // The details panel scrolls when its content is taller than the free space.
+    let windowWidth = $state(0);
+    let windowHeight = $state(0);
+    let searchPanelHeight = $state(0);
+    let detailsTop = $state(0);
+
+    /** @type {HTMLDivElement|undefined} */
+    let detailsPanel = $state();
+
+    $effect(() => {
+        // Re-measure when the selection, the visible checkboxes or the window change
+        graphViewState.currentSelection;
+        graphViewState.hiddenNodes.size;
+        windowHeight;
+        windowWidth;
+
+        if (detailsPanel) {
+            detailsTop = detailsPanel.getBoundingClientRect().top;
+        }
+    });
+
+    /** Max height in px for the details panel on wider screens; null on small screens (CSS handles them) */
+    let detailsMaxHeight = $derived(
+        windowWidth > 486
+            ? Math.max(160, windowHeight - detailsTop - searchPanelHeight - 32)
+            : null
+    );
+
     /** @type {import('sigma').Sigma} */
     let sigma;
 
@@ -402,7 +431,15 @@
     {/if}
 </div>
 
-<div id="details-panel" class:hidden={!graphViewState.currentSelection} class="bordered">
+<svelte:window bind:innerWidth={windowWidth} bind:innerHeight={windowHeight} />
+
+<div
+        id="details-panel"
+        class:hidden={!graphViewState.currentSelection}
+        class="bordered"
+        bind:this={detailsPanel}
+        style:max-height={detailsMaxHeight === null ? null : `${detailsMaxHeight}px`}
+>
     {#if graphViewState.currentSelection && selectedNodeDetails}
     <Panel
             header={selectedNodeDetails.data.reference}
@@ -442,7 +479,7 @@
     {/if}
 </div>
 
-<div id="search-filter-panel-container" class="bordered">
+<div id="search-filter-panel-container" class="bordered" bind:clientHeight={searchPanelHeight}>
     <Panel header="Search" isCollapsible={false}>
         <input class="fill" type="text" bind:value={queryState.queryString} placeholder="Search by work or biblical reference...">
     </Panel>

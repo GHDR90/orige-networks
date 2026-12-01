@@ -192,8 +192,8 @@ a:hover {
     #details-panel {
         width: fit-content;
         max-width: 50vw;
-        max-height: initial;
-        overflow: initial;
+        max-height: initial; /* replaced at runtime so the panel stays above the search panel */
+        overflow-y: auto;
     }
 
     #extra-panel {
