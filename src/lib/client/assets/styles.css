@@ -398,6 +398,14 @@ button, input {
     flex: 1;
     min-width: 0;
     overflow: hidden;
+    container-type: inline-size;
+}
+
+/* Narrow graph area (e.g. details panel open on a laptop): keep the graph free */
+@container (width < 560px) {
+    .legend {
+        display: none;
+    }
 }
 
 .welcome-card {

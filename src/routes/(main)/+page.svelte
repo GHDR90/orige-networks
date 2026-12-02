@@ -214,10 +214,11 @@
         await tick();
         if (!sigma) return;
         sigma.resize();
-        const position = sigma.getNodeDisplayData(id);
-        if (position) {
-            sigma.getCamera().animate({ x: position.x, y: position.y, ratio: 0.35 }, { duration: 400 });
-        }
+        // The camera works in "framed graph" coordinates: convert the node's graph position
+        const attributes = graphViewModel.graph.getNodeAttributes(id);
+        if (typeof attributes.x !== 'number' || typeof attributes.y !== 'number') return;
+        const framed = sigma.viewportToFramedGraph(sigma.graphToViewport({ x: attributes.x, y: attributes.y }));
+        sigma.getCamera().animate({ x: framed.x, y: framed.y, ratio: 0.35 }, { duration: 400 });
     }
 
     /**
