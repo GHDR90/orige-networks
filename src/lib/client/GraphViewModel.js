@@ -112,7 +112,14 @@ class GraphViewModel {
         const doctrineFilters = filters.filter(f => f.type === 'doctrine');
         if (doctrineFilters.length > 0) {
             const mode = filterModes.doctrine;
-            if (mode === 'any') {
+            if (mode !== 'any' && data.type !== 'main') {
+                // A biblical verse matches "all" only if one single passage quoting it
+                // carries all the doctrines (not different passages, one doctrine each)
+                match = match && this.graph.someNeighbor(nodeID, (passageID) => {
+                    const own = this.#getDoctrinesFromNodeID(passageID);
+                    return doctrineFilters.every(f => own.includes(f.value));
+                });
+            } else if (mode === 'any') {
                 match = match && this.#nodeMatchesAnyFilterInList(nodeID, data, doctrineFilters);
             } else {
                 match = match && this.#nodeMatchesAllFiltersInList(nodeID, data, doctrineFilters);
