@@ -32,7 +32,7 @@ Example:
 
 ![Picture 2](https://github.com/user-attachments/assets/ec3d6dab-c47d-40d9-890c-fb317ba601d3)
 
-Click on a node to view its label (e.g., Princ. 1.1.1 or John 1:1) and metadata (work, doctrine, etc.). Clicking a node reveals its associated metadata in a panel on the left side of the interface. If you are looking at a biblical node (yellow nodes, e.g. Matt 28:19) the box will show the work it is cited, the doctrines related to the biblical quotation and the Origenian passages where it is referred. 
+Click on a node to view its label (e.g., Princ. 1.1.1 or John 1:1) and metadata (work, doctrine, etc.). Clicking a node reveals its associated metadata in a panel on the right side of the interface. If you are looking at a biblical node (yellow nodes, e.g. Matt 28:19) the box will show the work it is cited, the doctrines related to the biblical quotation and the Origenian passages where it is referred. 
 
 Example:
 
@@ -50,7 +50,7 @@ You will also see the related nodes connected through an **edge (a line)**.
 
 ## 3. Free-Text Search
 
-At the bottom left of your screen you have a box containing a free text search bar and three sections named “Works”, “Doctrines” and “Biblical works”. 
+On the left of your screen you have a column containing a free text search bar, two display switches and three filter sections named “Works of Origen”, “Doctrines” and “Biblical books”. 
 
 Here I explain how to use the **free text bar**. Use the search bar at the top to type keywords. This could be:
 
@@ -58,13 +58,13 @@ Here I explain how to use the **free text bar**. Use the search bar at the top t
 -	A work of Origen (e.g., De Principiis)
 -	A specific passage in one of Origen’s work (e.g., Hom.Ps. 76.3.2)
 
-Once you type your search one or more nodes will appear. If you click on the node, a box will appear on the left of your screen with all the related metadata. You will notice that a button will open at the top left called “**show hidden neighbours**”. If you click on that, you will be able to visualise the nodes (biblical passages or work references) related to the one matching your search. For example, if you search for Hom.Ps. 76.4.1 and you click on the “show hidden neighbours” button, you will visualise the network of biblical quotations related to that passage.
+Once you type your search one or more nodes will appear. If you click on the node, a box will appear on the right of your screen with all the related metadata. When you start a search, the switch “**What the results are linked to**” (in the “Show” section of the left column) is turned on automatically: you will see the nodes (biblical passages or work references) related to the ones matching your search. For example, if you search for Hom.Ps. 76.4.1, you will visualise the network of biblical quotations related to that passage. Turn the switch off to see only the nodes matching your search.
 
 Example:
 
 ![Figure 5](https://github.com/user-attachments/assets/c12e50b7-4e7b-4d36-b7ff-c5b349b591b6)
 
-If you click on a single node, you will see that another button appears, called “**Show extra degree of neighbours**”. If you click on that you will visualise other nodes that are related to your primary node via its attachments (either biblical references or Origen’s work references). Another possible use of this function regards the visualisation of all biblical passages connected to a specific verse (e.g., those associated with Heb 1:3). First, search the verse using the free-text bar, click on the Heb 1:3 node and tick “show extra degree of neighbours.” The interface will then display all biblical citations linked to that passage, allowing users to explore its broader intertextual network. Only the verses quoted together with it in at least two passages are labelled; the full list, with the number of shared passages, appears in the panel on the left.
+If you click on a single node, the second switch, “**Second-degree links**”, becomes available. If you turn it on you will visualise other nodes that are related to your primary node via its attachments (either biblical references or Origen’s work references). Another possible use of this function regards the visualisation of all biblical passages connected to a specific verse (e.g., those associated with Heb 1:3). First, search the verse using the free-text bar, click on the Heb 1:3 node and turn on “Second-degree links.” The interface will then display all biblical citations linked to that passage, allowing users to explore its broader intertextual network. Only the verses quoted together with it in at least two passages are labelled; the full list, with the number of shared passages, appears in the panel on the right.
 
 Example:
 
@@ -75,7 +75,7 @@ Example:
 
 ## 4. Filtering Options
 
-At the bottom left of your screen, below the free text search bar you will find three filter sections named “Works”, “Doctrines” and “Biblical works”. Here, I explain how to use those filters. You can refine your view using the following filter:
+In the left column, below the free text search bar, you will find three filter sections named “Works of Origen”, “Doctrines” and “Biblical books”. Here, I explain how to use those filters. You can refine your view using the following filter:
 
 -	**Work-based filter**: Select one or more of Origen’s works to see only nodes related to that work (e.g. “Contra Celsum”).
 -	**Doctrine filter**: Select one or more doctrinal themes to see only nodes related to that doctrine (e.g. “Merit”). A full list of doctrines and their definition can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries)
@@ -92,7 +92,7 @@ Example:
 
 ![Picture 6](https://github.com/user-attachments/assets/565c6080-6fb8-479d-a530-a0723a4f38e7)
 
-Activating a filter also enables the “Show hidden neighbours” function, which reveals directly connected nodes relevant to the filtered subset. Filters may be combined – e.g. “Works” with “Doctrines”, or “Doctrines” with “Biblical Works” – though the platform does not permit simultaneous use of the “Works” and “Biblical Works” filters. A further option, “Show extra degree of neighbours,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
+When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined – e.g. “Works” with “Doctrines”, or “Doctrines” with “Biblical Works” – though the platform does not permit simultaneous use of the “Works” and “Biblical Works” filters. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
 
 ## 5. Navigating the Network Graph: A Summary
 
@@ -102,7 +102,7 @@ Here you have some schematised summary on how to use the Network graph:
 - Click on a node to highlight its connections:
    - For a **blue node**, you will see which biblical quotations it references.
    - For a **yellow node**, you will see which of Origen’s passages cite it.
--	Use the side-panel or pop-up to review metadata: node type (passage vs quotation), work name, doctrine tags, etc.
+-	Use the panel on the right to review metadata: node type (passage vs quotation), work name, doctrine tags, etc.
 - For a more precise analysis:
    - Identify nodes with many connections (high centrality) — key passages or quotations.
    - Look for clusters — groups of interconnected passages and quotations around specific doctrines.
@@ -114,7 +114,7 @@ Here you have some schematised summary on how to use the Network graph:
 
 -	Start with a broad search (e.g., a doctrine) then narrow down using filters to focus.
 -	When the graph becomes visually dense, apply filters to reduce complexity and highlight meaningful patterns.
--	Hover vs click: Hovering shows quick info; clicking fixes and expands the node’s network.
+-	Click a node to see its details and its network; click on an empty area of the graph to deselect it.
 -	Be careful not to misspell references when using the free search bar. The system will not respond to misspelled references. Abbreviations of Origen’s works and biblical books can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical abbreviation follows the following style: John 1:10; Origenian passages abbreviation follows the following: Princ. 2.2.2.
 
 ## 6. Help and Tutorials
