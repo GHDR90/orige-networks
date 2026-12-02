@@ -727,10 +727,22 @@
                         </span>
                     {/each}
                 </div>
-                {#if queryState.filters.filter(f => f.type === 'doctrine').length > 1}
-                    <p class="switch-hint">
-                        Passages tagged with <strong>{queryState.filterModes.doctrine === 'all' ? 'all' : 'any'}</strong> of the selected doctrines
-                    </p>
+                {#if activeDoctrines.length > 1}
+                    {@const two = activeDoctrines.length === 2}
+                    <div class="combine-row" role="radiogroup" aria-label="How to combine the selected doctrines">
+                        <span>Passages tagged with</span>
+                        <span class="mode-toggle accent-doctrine">
+                            <label class="mode-option">
+                                <input type="radio" name="doctrine-mode" value="any" bind:group={queryState.filterModes.doctrine}>
+                                <span>{two ? 'either' : 'at least one'}</span>
+                            </label>
+                            <label class="mode-option">
+                                <input type="radio" name="doctrine-mode" value="all" bind:group={queryState.filterModes.doctrine}>
+                                <span>{two ? 'both' : 'all'}</span>
+                            </label>
+                        </span>
+                        <span>of these doctrines</span>
+                    </div>
                 {/if}
             </div>
         {/if}
@@ -1008,12 +1020,12 @@
                 {#if activeDoctrines.length === 1}
                     Doctrine
                 {:else}
-                    {activeDoctrines.length} doctrines · {queryState.filterModes.doctrine === 'all' ? 'all' : 'any'}
+                    {activeDoctrines.length} doctrines · tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all') : (activeDoctrines.length === 2 ? 'either' : 'at least one')}
                 {/if}
             </p>
             <h2 class="details-title">{activeDoctrines.join(' + ')}</h2>
             <p class="details-subtitle">
-                {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : 'any of them'}{/if}
+                {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : (activeDoctrines.length === 2 ? 'either' : 'at least one of them')}{/if}
                 · {s.verseCount} {s.verseCount === 1 ? 'verse' : 'verses'} quoted
                 · {s.works.length} {s.works.length === 1 ? 'work' : 'works'}
             </p>
@@ -1023,7 +1035,7 @@
         </header>
 
         {#if s.passageCount === 0}
-            <p class="details-note">No passage is tagged with {activeDoctrines.length === 2 ? 'both' : 'all the'} doctrines. Switch the Doctrines filter to “any” to see the passages tagged with at least one.</p>
+            <p class="details-note">No passage is tagged with {activeDoctrines.length === 2 ? 'both' : 'all the'} doctrines. Under “Active filters”, choose “{activeDoctrines.length === 2 ? 'either' : 'at least one'}” to see the passages tagged with at least one of them.</p>
         {:else}
             <section class="details-section">
                 <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Verses most quoted</h3>

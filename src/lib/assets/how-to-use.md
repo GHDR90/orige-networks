@@ -81,16 +81,16 @@ In the left column, below the free text search bar, you will find three filter s
 -	**Doctrine filter**: Select one or more doctrinal themes to see only nodes related to that doctrine (e.g. “Merit”). A full list of doctrines and their definition can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries)
 -	**Biblical works** filter: Limit to quotations from specific biblical books (e.g. “Revelation”)
 
-Combine the filters to narrow the network to precisely the area you want to examine. In the section regarding the “doctrine” filter you will notice that there are two options, one named “**all**”, the other “**any**”. These are to be used when you want to filter through more than one doctrine. 
+Combine the filters to narrow the network to precisely the area you want to examine. When you select more than one doctrine, the selected doctrines appear at the top of the left column under “**Active filters**”, followed by a sentence that lets you choose how to combine them:
 
-1.	If the bar is set to “**any**” and you select more than one doctrine the graph will show you all the nodes where any of the selected doctrines appears. 
-2.	By contrast, if the bar is set to “**all**”, the graph will show you only those nodes where the selected doctrines appear together.
+1.	“Passages tagged with **either** of these doctrines” (with three or more doctrines: “**at least one**”): the graph shows the passages where at least one of the selected doctrines appears, and the verses they quote.
+2.	“Passages tagged with **both** of these doctrines” (with three or more doctrines: “**all**”): the graph shows only the passages where the selected doctrines appear together, and the verses they quote.
 
-For example, if you select “predestination” and “foreknowledge” and the bar is set to “any”, you will see all the biblical references and textual places where either one of the doctrines appears; by contrast, if you select “all”, you will only see the occurrences where they appear together. 
+For example, if you select “predestination” and “foreknowledge” and choose “either”, you will see all the biblical references and textual places where either one of the doctrines appears; by contrast, if you choose “both”, you will only see the occurrences where they appear together in the same passage.
 
 Example:
 
-![Predestination and Foreknowledge combined with “all”](images/how-to-use/06-two-doctrines-all.jpg)
+![Predestination and Foreknowledge combined with “both”](images/how-to-use/06-two-doctrines-all.jpg)
 
 When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined – e.g. “Works” with “Doctrines”, or “Doctrines” with “Biblical Works” – though the platform does not permit simultaneous use of the “Works” and “Biblical Works” filters. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
 

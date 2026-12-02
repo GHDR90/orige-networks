@@ -699,7 +699,19 @@ button, input {
 }
 
 .active-filters .chip-row { gap: 0.35rem; }
-.active-filters .switch-hint { margin-top: 0.5rem; }
+.combine-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.35rem 0.4rem;
+    margin-top: 0.6rem;
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.combine-row .mode-option:has(input:checked) {
+    background: var(--plum);
+}
 
 .details-title {
     font-family: var(--font-serif);
