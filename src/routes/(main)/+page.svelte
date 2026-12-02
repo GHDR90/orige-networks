@@ -205,17 +205,23 @@
             : [...detailsExpanded.works, work];
     }
 
-    /** Doctrines currently used as filters */
+    /** Doctrines, works of Origen and biblical books currently used as filters */
     let activeDoctrines = $derived(queryState.filters.filter(f => f.type === 'doctrine').map(f => f.value));
+    let activeWorks = $derived(queryState.filters.filter(f => f.type === 'work').map(f => f.value));
+    let activeBooks = $derived(queryState.filters.filter(f => f.type === 'reference').map(f => f.value));
 
     /** The doctrine summary was closed by the user (reopens when the filters change) */
     let doctrineSummaryDismissed = $state(false);
+
+    /** Expanded lists in the summary */
+    let summaryExpanded = $state({ verses: false, doctrines: false, books: false });
 
     $effect(() => {
         queryState.filters.length;
         activeDoctrines.join('|');
         queryState.filterModes.doctrine;
         doctrineSummaryDismissed = false;
+        summaryExpanded = { verses: false, doctrines: false, books: false };
         // A different set of doctrines: back to the normal combination
         untrack(() => {
             if (queryState.doctrineOnly && (activeDoctrines.length !== 2 || !activeDoctrines.includes(queryState.doctrineOnly))) {
@@ -226,7 +232,7 @@
 
     /** Whether the right panel shows the summary of the selected doctrines */
     let showDoctrineSummary = $derived(
-        activeDoctrines.length > 0
+        queryState.filters.length > 0
         && queryState.queryString.trim() === ''
         && graphViewState.currentSelection === null
         && !doctrineSummaryDismissed
@@ -239,27 +245,17 @@
             : null
     );
 
+    /** Summary of the current filters (doctrines, works, books) */
     let doctrineSummary = $derived(
-        activeDoctrines.length === 0 || queryState.queryString.trim() !== ''
+        queryState.filters.length === 0 || queryState.queryString.trim() !== ''
             ? null
-            : graphViewModel.getDoctrineSummary(
-                activeDoctrines,
-                queryState.filterModes.doctrine === 'all' ? 'all' : 'any',
-                queryState.filters.filter(f => f.type === 'work').map(f => f.value),
-                doctrineOnlyActive
+            : graphViewModel.getSelectionSummary(
+                graphViewModel.getFilterSpec($state.snapshot(queryState.filters), $state.snapshot(queryState.filterModes), doctrineOnlyActive)
             )
     );
 
     /** With exactly two doctrines: how their passages overlap */
-    let doctrineOverlap = $derived(
-        activeDoctrines.length !== 2 || queryState.queryString.trim() !== ''
-            ? null
-            : graphViewModel.getDoctrineOverlap(
-                activeDoctrines[0],
-                activeDoctrines[1],
-                queryState.filters.filter(f => f.type === 'work').map(f => f.value)
-            )
-    );
+    let doctrineOverlap = $derived(doctrineSummary?.overlap ?? null);
 
     /**
      * How to combine the selected doctrines
@@ -284,8 +280,24 @@
     let detailsPanelOpen = $derived(graphViewState.currentSelection !== null || showDoctrineSummary);
 
     /** Items shown before "show all" in the doctrine summary */
-    const SUMMARY_PREVIEW = { VERSES: 8, CO_DOCTRINES: 6 };
-    let summaryExpanded = $state({ verses: false });
+    const SUMMARY_PREVIEW = { VERSES: 8, CO_DOCTRINES: 6, DOCTRINES: 8, BOOKS: 8 };
+
+    /**
+     * From the summary: shows one work of Origen or one biblical book
+     * (replaces the filters of that kind, keeps the others)
+     * @param {'work'|'reference'} type
+     * @param {string} value
+     */
+    function focusFilter(type, value) {
+        queryState.queryString = '';
+        graphViewState.showHiddenNeighbors = false;
+        queryState.filters = [
+            ...queryState.filters.filter(f => f.type !== type),
+            { type, value }
+        ];
+        graphViewState.currentSelection = null;
+        sigma?.getCamera().animatedReset({ duration: 250 });
+    }
 
     /**
      * From the doctrine summary: adds a doctrine and shows the passages tagged with all of them
@@ -925,8 +937,8 @@
     >
         {#if graphViewState.currentSelection && selectedNodeDetails}
         <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
-        {#if activeDoctrines.length > 0 && queryState.queryString.trim() === ''}
-            <button type="button" class="link-button back-link" onclick={() => { graphViewState.currentSelection = null; }}>← Back to {activeDoctrines.length === 1 ? activeDoctrines[0] : 'the doctrines'}</button>
+        {#if queryState.filters.length > 0 && queryState.queryString.trim() === ''}
+            <button type="button" class="link-button back-link" onclick={() => { graphViewState.currentSelection = null; }}>← Back to the summary</button>
         {/if}
         {@const isPassage = selectedNodeDetails.data.type === "main"}
         {@const reference = selectedNodeDetails.data.reference.trim()}
@@ -1060,11 +1072,18 @@
         {@const s = doctrineSummary}
         {@const verseMax = s.verses[0]?.count ?? 1}
         {@const workMax = s.works[0]?.count ?? 1}
-        {@const coMax = s.coDoctrines[0]?.count ?? 1}
+        {@const docMax = s.doctrines[0]?.count ?? 1}
+        {@const bookMax = s.books[0]?.count ?? 1}
         <button type="button" class="close-button" aria-label="Close summary" onclick={() => { doctrineSummaryDismissed = true; }}>×</button>
         <header class="details-header">
-            <p class="details-kicker kicker-doctrine">
-                {#if activeDoctrines.length === 1}
+            <p class="details-kicker" class:kicker-doctrine={activeDoctrines.length > 0} class:kicker-verse={activeDoctrines.length === 0 && activeBooks.length > 0} class:kicker-passage={activeDoctrines.length === 0 && activeBooks.length === 0}>
+                {#if activeDoctrines.length === 0}
+                    {#if activeBooks.length > 0}
+                        {activeBooks.length === 1 ? 'Biblical book' : `${activeBooks.length} biblical books · quoting at least one`}
+                    {:else}
+                        {activeWorks.length === 1 ? 'Work of Origen' : `${activeWorks.length} works of Origen`}
+                    {/if}
+                {:else if activeDoctrines.length === 1}
                     Doctrine
                 {:else}
                     {#if doctrineOnlyActive}
@@ -1074,15 +1093,30 @@
                     {/if}
                 {/if}
             </p>
-            <h2 class="details-title">{activeDoctrines.join(' + ')}</h2>
+            <h2 class="details-title">
+                {#if activeDoctrines.length > 0}
+                    {activeDoctrines.join(' + ')}
+                {:else if activeBooks.length > 0}
+                    {activeBooks.join(' + ')}
+                {:else}
+                    {activeWorks.map(shortWork).join(' + ')}
+                {/if}
+            </h2>
+            {#if (activeDoctrines.length > 0 && activeBooks.length > 0) || ((activeDoctrines.length > 0 || activeBooks.length > 0) && activeWorks.length > 0)}
+                <p class="details-context">
+                    {#if activeDoctrines.length > 0 && activeBooks.length > 0}
+                        <span>Quoting {activeBooks.join(' or ')}</span>
+                    {/if}
+                    {#if activeWorks.length > 0}
+                        <span>In {activeWorks.map(shortWork).join(' or ')}</span>
+                    {/if}
+                </p>
+            {/if}
             <p class="details-subtitle">
                 {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if doctrineOnlyActive}{' '}tagged with {doctrineOnlyActive} but not {activeDoctrines.find(d => d !== doctrineOnlyActive)}{:else if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : (activeDoctrines.length === 2 ? 'either' : 'at least one of them')}{/if}
-                · {s.verseCount} {s.verseCount === 1 ? 'verse' : 'verses'} quoted
-                · {s.works.length} {s.works.length === 1 ? 'work' : 'works'}
+                · {s.verseCount} {s.verseCount === 1 ? 'verse' : 'verses'}{activeBooks.length > 0 ? ` of ${activeBooks.length === 1 ? activeBooks[0] : 'these books'}` : ''} quoted
+                {#if activeWorks.length !== 1}· {s.works.length} {s.works.length === 1 ? 'work' : 'works'}{/if}
             </p>
-            {#if queryState.filters.some(f => f.type === 'work')}
-                <p class="details-note">Only in the selected works of Origen.</p>
-            {/if}
         </header>
 
         {#if doctrineOverlap}
@@ -1135,10 +1169,33 @@
         {/if}
 
         {#if s.passageCount === 0}
-            <p class="details-note">No passage is tagged with {activeDoctrines.length === 2 ? 'both' : 'all the'} doctrines. Under “Active filters”, choose “{activeDoctrines.length === 2 ? 'either' : 'at least one'}” to see the passages tagged with at least one of them.</p>
+            <p class="details-note">No passage matches all these filters together. Remove one of the active filters{activeDoctrines.length > 1 ? `, or choose “${activeDoctrines.length === 2 ? 'either' : 'at least one'}” for the doctrines` : ''}.</p>
         {:else}
+            {#if activeDoctrines.length === 0 && s.doctrines.length > 0}
+                <section class="details-section">
+                    <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>Doctrines</h3>
+                    <p class="details-note">Number of these passages that carry the doctrine. Click one to see its passages here.</p>
+                    <ul class="bar-list">
+                        {#each (summaryExpanded.doctrines ? s.doctrines : s.doctrines.slice(0, SUMMARY_PREVIEW.DOCTRINES)) as item (item.doctrine)}
+                            <li>
+                                <button type="button" class="bar-row bar-stacked bar-doctrine" onclick={() => goToDoctrine(item.doctrine)} title="Show the passages tagged with {item.doctrine}">
+                                    <span class="bar-label">{item.doctrine}</span>
+                                    <span class="bar-count">{item.count}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / docMax) * 100)}%"></span></span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if s.doctrines.length > SUMMARY_PREVIEW.DOCTRINES}
+                        <button type="button" class="link-button" onclick={() => { summaryExpanded.doctrines = !summaryExpanded.doctrines; }}>
+                            {summaryExpanded.doctrines ? 'Show fewer' : `Show all ${s.doctrines.length}`}
+                        </button>
+                    {/if}
+                </section>
+            {/if}
+
             <section class="details-section">
-                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Verses most quoted</h3>
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>{activeBooks.length === 1 ? `Verses of ${activeBooks[0]} most quoted` : 'Verses most quoted'}</h3>
                 <p class="details-note">Number of these passages quoting the verse</p>
                 <ul class="bar-list">
                     {#each (summaryExpanded.verses ? s.verses.slice(0, 50) : s.verses.slice(0, SUMMARY_PREVIEW.VERSES)) as item (item.id)}
@@ -1158,31 +1215,58 @@
                 {/if}
             </section>
 
-            <section class="details-section">
-                <h3 class="details-key accent-work"><span class="accent-dot" aria-hidden="true"></span>In which works</h3>
-                <p class="details-note">Number of passages</p>
-                <ul class="bar-list">
-                    {#each s.works as item (item.work)}
-                        <li class="bar-row bar-static bar-work" title={item.work}>
-                            <span class="bar-label">{shortWork(item.work)}</span>
-                            <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / workMax) * 100)}%"></span></span>
-                            <span class="bar-count">{item.count}</span>
-                        </li>
-                    {/each}
-                </ul>
-            </section>
+            {#if activeBooks.length !== 1 && s.books.length > 0}
+                <section class="details-section">
+                    <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Biblical books most quoted</h3>
+                    <p class="details-note">Number of these passages quoting the book. Click one to see its passages here.</p>
+                    <ul class="bar-list">
+                        {#each (summaryExpanded.books ? s.books : s.books.slice(0, SUMMARY_PREVIEW.BOOKS)) as item (item.book)}
+                            <li>
+                                <button type="button" class="bar-row bar-stacked" onclick={() => focusFilter('reference', item.book)} title="Show the passages quoting {item.book}">
+                                    <span class="bar-label">{item.book}</span>
+                                    <span class="bar-count">{item.count}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / bookMax) * 100)}%"></span></span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if s.books.length > SUMMARY_PREVIEW.BOOKS}
+                        <button type="button" class="link-button" onclick={() => { summaryExpanded.books = !summaryExpanded.books; }}>
+                            {summaryExpanded.books ? 'Show fewer' : `Show all ${s.books.length}`}
+                        </button>
+                    {/if}
+                </section>
+            {/if}
 
-            {#if activeDoctrines.length === 1 && s.coDoctrines.length > 0}
+            {#if activeWorks.length !== 1}
+                <section class="details-section">
+                    <h3 class="details-key accent-work"><span class="accent-dot" aria-hidden="true"></span>In which works</h3>
+                    <p class="details-note">Number of passages. Click one to see its passages here.</p>
+                    <ul class="bar-list">
+                        {#each s.works as item (item.work)}
+                            <li>
+                                <button type="button" class="bar-row bar-work" onclick={() => focusFilter('work', item.work)} title={item.work}>
+                                    <span class="bar-label">{shortWork(item.work)}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / workMax) * 100)}%"></span></span>
+                                    <span class="bar-count">{item.count}</span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                </section>
+            {/if}
+
+            {#if activeDoctrines.length === 1 && s.doctrines.length > 0}
                 <section class="details-section">
                     <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>Often tagged together with</h3>
                     <p class="details-note">Number of these passages that also carry the doctrine. Click one to see the passages tagged with both.</p>
                     <ul class="bar-list">
-                        {#each s.coDoctrines.slice(0, SUMMARY_PREVIEW.CO_DOCTRINES) as item (item.doctrine)}
+                        {#each s.doctrines.slice(0, SUMMARY_PREVIEW.CO_DOCTRINES) as item (item.doctrine)}
                             <li>
                                 <button type="button" class="bar-row bar-stacked bar-doctrine" onclick={() => addDoctrine(item.doctrine)} title="Add {item.doctrine}">
                                     <span class="bar-label">+ {item.doctrine}</span>
                                     <span class="bar-count">{item.count}</span>
-                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / coMax) * 100)}%"></span></span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / docMax) * 100)}%"></span></span>
                                 </button>
                             </li>
                         {/each}

@@ -58,16 +58,165 @@ class GraphViewModel {
         }
 
         if (filters.length > 0) {
-            let filterResults = new Set(this.graph.filterNodes((key, attributes) => {
-                return this.#nodeMatchesFilterList(key, filters, filterModes, doctrineOnly);
-            }));
-            results = results.intersection(filterResults);
+            results = results.intersection(this.#filterNodes(this.getFilterSpec(filters, filterModes, doctrineOnly)));
         }
 
         return {
             resultSet: results,
             // facets
         }
+    }
+
+    /**
+     * @typedef FilterSpec
+     * @prop {string[]} works - Works of Origen (a passage must belong to one of them)
+     * @prop {string[]} doctrines - Doctrines
+     * @prop {'any'|'all'} mode - How to combine the doctrines
+     * @prop {string|null} only - With two doctrines: this one and not the other
+     * @prop {string[]} books - Biblical books (a passage must quote at least one of them)
+     */
+
+    /**
+     * Turns the list of filters into a specification
+     * @param {Filter[]} filters
+     * @param {{ work: string, doctrine: string, reference: string }} filterModes
+     * @param {string|null} doctrineOnly
+     * @return {FilterSpec}
+     */
+    getFilterSpec(filters, filterModes, doctrineOnly = null) {
+        const doctrines = filters.filter(f => f.type === 'doctrine').map(f => f.value);
+        return {
+            works: filters.filter(f => f.type === 'work').map(f => f.value),
+            doctrines,
+            mode: filterModes.doctrine === 'all' ? 'all' : 'any',
+            only: doctrines.length === 2 && doctrineOnly && doctrines.includes(doctrineOnly) ? doctrineOnly : null,
+            books: filters.filter(f => f.type === 'reference').map(f => f.value)
+        };
+    }
+
+    /**
+     * Whether a passage of Origen passes the filters:
+     * it belongs to a selected work, carries the selected doctrines
+     * and quotes at least one verse of the selected books
+     * @param {string} passageID
+     * @param {FilterSpec} spec
+     * @param {boolean} checkDoctrines - false to ignore the doctrines (used for the overlap of two doctrines)
+     * @return {boolean}
+     */
+    #passagePassesFilters(passageID, spec, checkDoctrines = true) {
+        const data = this.graph.getNodeAttribute(passageID, 'data');
+        if (spec.works.length > 0 && !spec.works.includes(data.work)) return false;
+        if (checkDoctrines && spec.doctrines.length > 0
+            && !this.#passageMatchesDoctrines(passageID, spec.doctrines, spec.mode, spec.only)) return false;
+        if (spec.books.length > 0
+            && !this.graph.someNeighbor(passageID, (verseID) => spec.books.includes(this.graph.getNodeAttribute(verseID, 'data').work))) return false;
+        return true;
+    }
+
+    /**
+     * Passages that pass the filters
+     * @param {FilterSpec} spec
+     * @param {boolean} checkDoctrines
+     * @return {string[]}
+     */
+    #filterPassages(spec, checkDoctrines = true) {
+        return this.graph.filterNodes((id, attributes) =>
+            attributes.data.type === 'main' && this.#passagePassesFilters(id, spec, checkDoctrines));
+    }
+
+    /**
+     * Nodes shown by the filters: the passages that pass them,
+     * and the verses they quote (only of the selected books, if any)
+     * @param {FilterSpec} spec
+     * @return {Set<string>}
+     */
+    #filterNodes(spec) {
+        const result = new Set(this.#filterPassages(spec));
+        for (const passageID of Array.from(result)) {
+            for (const verseID of this.graph.neighbors(passageID)) {
+                if (spec.books.length === 0 || spec.books.includes(this.graph.getNodeAttribute(verseID, 'data').work)) {
+                    result.add(verseID);
+                }
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Summary of the current selection of filters
+     * @param {FilterSpec} spec
+     * @return {{
+     *   passageCount: number,
+     *   verseCount: number,
+     *   verses: { id: string, reference: string, count: number }[],
+     *   works: { work: string, count: number }[],
+     *   doctrines: { doctrine: string, count: number }[],
+     *   books: { book: string, count: number }[],
+     *   overlap: { onlyFirst: number, both: number, onlySecond: number }|null
+     * }}
+     */
+    getSelectionSummary(spec) {
+        const passages = this.#filterPassages(spec);
+
+        /** @type {Map<string, number>} */ const verseCounts = new Map();
+        /** @type {Map<string, number>} */ const workCounts = new Map();
+        /** @type {Map<string, number>} */ const doctrineCounts = new Map();
+        /** @type {Map<string, number>} */ const bookCounts = new Map();
+
+        for (const passageID of passages) {
+            const data = this.graph.getNodeAttribute(passageID, 'data');
+            workCounts.set(data.work, (workCounts.get(data.work) ?? 0) + 1);
+            for (const doctrine of this.#getDoctrinesFromNodeID(passageID)) {
+                if (!spec.doctrines.includes(doctrine)) {
+                    doctrineCounts.set(doctrine, (doctrineCounts.get(doctrine) ?? 0) + 1);
+                }
+            }
+            /** @type {Set<string>} */
+            const booksHere = new Set();
+            for (const verseID of this.graph.neighbors(passageID)) {
+                const book = this.graph.getNodeAttribute(verseID, 'data').work;
+                booksHere.add(book);
+                if (spec.books.length === 0 || spec.books.includes(book)) {
+                    verseCounts.set(verseID, (verseCounts.get(verseID) ?? 0) + 1);
+                }
+            }
+            for (const book of booksHere) {
+                bookCounts.set(book, (bookCounts.get(book) ?? 0) + 1);
+            }
+        }
+
+        /** @type {{ onlyFirst: number, both: number, onlySecond: number }|null} */
+        let overlap = null;
+        if (spec.doctrines.length === 2) {
+            const [first, second] = spec.doctrines;
+            overlap = { onlyFirst: 0, both: 0, onlySecond: 0 };
+            for (const passageID of this.#filterPassages(spec, false)) {
+                const own = this.#getDoctrinesFromNodeID(passageID);
+                const a = own.includes(first);
+                const b = own.includes(second);
+                if (a && b) overlap.both++;
+                else if (a) overlap.onlyFirst++;
+                else if (b) overlap.onlySecond++;
+            }
+        }
+
+        /** @param {Map<string, number>} map */
+        const sorted = (map) => Array.from(map).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'en', { numeric: true }));
+
+        return {
+            passageCount: passages.length,
+            verseCount: verseCounts.size,
+            verses: Array.from(verseCounts, ([id, count]) => ({
+                    id,
+                    reference: this.graph.getNodeAttribute(id, 'data').reference.trim(),
+                    count
+                }))
+                .sort((a, b) => b.count - a.count || a.reference.localeCompare(b.reference, 'en', { numeric: true })),
+            works: sorted(workCounts).map(([work, count]) => ({ work, count })),
+            doctrines: sorted(doctrineCounts).map(([doctrine, count]) => ({ doctrine, count })),
+            books: sorted(bookCounts).map(([book, count]) => ({ book, count })),
+            overlap
+        };
     }
 
     /**
@@ -86,105 +235,6 @@ class GraphViewModel {
             return true;
         }
         return false;
-    }
-
-    /**
-     * Whether a node matches one or more filters in the list
-     * @param {string} nodeID
-     * @param {Filter[]} filters
-     * @param {{ work: string, doctrine: string, reference: string }} filterModes
-     * @param {string|null} doctrineOnly
-     * @return {boolean}
-     */
-    #nodeMatchesFilterList(nodeID, filters, filterModes, doctrineOnly = null) {
-        let data = this.graph.getNodeAttribute(nodeID, 'data');
-
-        let match = true;
-
-        const workFilters = filters.filter(f => f.type === 'work');
-        if (workFilters.length > 0) {
-            const mode = filterModes.work;
-            if (mode === 'any') {
-                match = match && this.#nodeMatchesAnyFilterInList(nodeID, data, workFilters);
-            } else {
-                match = match && this.#nodeMatchesAllFiltersInList(nodeID, data, workFilters);
-            }
-        }
-
-        const doctrineFilters = filters.filter(f => f.type === 'doctrine');
-        if (doctrineFilters.length > 0) {
-            const doctrines = doctrineFilters.map(f => f.value);
-            const mode = filterModes.doctrine === 'all' ? 'all' : 'any';
-            const only = doctrineOnly && doctrines.includes(doctrineOnly) ? doctrineOnly : null;
-            if (data.type === 'main') {
-                match = match && this.#passageMatchesDoctrines(nodeID, doctrines, mode, only);
-            } else {
-                // A biblical verse matches if at least one passage quoting it matches
-                // (for "all": one single passage must carry all the doctrines)
-                match = match && this.graph.someNeighbor(nodeID,
-                    (passageID) => this.#passageMatchesDoctrines(passageID, doctrines, mode, only));
-            }
-        }
-
-        const referenceFilters = filters.filter(f => f.type === 'reference');
-        if (referenceFilters.length > 0) {
-            const mode = filterModes.reference;
-            if (mode === 'any') {
-                match = match && this.#nodeMatchesAnyFilterInList(nodeID, data, referenceFilters);
-            } else {
-                match = match && this.#nodeMatchesAllFiltersInList(nodeID, data, referenceFilters);
-            }
-        }
-
-        return match;
-    }
-
-    /**
-     * Whether a node matches any of the filters in the provided list
-     * @param {string} nodeID
-     * @param {Entry} data
-     * @param {Filter[]} filters
-     * @return {boolean}
-     */
-    #nodeMatchesAnyFilterInList(nodeID, data, filters) {
-        for (let filter of filters) {
-            if (this.#nodeMatchesFilter(nodeID, data, filter)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
-    /**
-     * Whether a node matches all of the filters in the provided list
-     * @param {string} nodeID
-     * @param {Entry} data
-     * @param {Filter[]} filters
-     * @return {boolean}
-     */
-    #nodeMatchesAllFiltersInList(nodeID, data, filters) {
-        for (let filter of filters) {
-            if (!this.#nodeMatchesFilter(nodeID, data, filter)) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    /**
-     * Whether a nodeID matches the given filter
-     * @param {string} nodeID
-     * @param {Entry} nodeData
-     * @param {Filter} filter
-     * @return {boolean}
-     */
-    #nodeMatchesFilter(nodeID, nodeData, filter) {
-        if ((filter.type === 'work' || filter.type === 'reference') && nodeData.work === filter.value) {
-            return true;
-        }
-        if (filter.type === 'doctrine' && this.#getDoctrinesFromNodeID(nodeID).includes(filter.value)) {
-            return true;
-        }
     }
 
     /**
@@ -369,88 +419,6 @@ class GraphViewModel {
         return mode === 'all'
             ? doctrines.every(d => own.includes(d))
             : doctrines.some(d => own.includes(d));
-    }
-
-    /**
-     * Overlap of two doctrines: passages tagged with only the first, both, only the second
-     * @param {string} first
-     * @param {string} second
-     * @param {string[]} works - Selected works of Origen (empty = all works)
-     * @return {{ onlyFirst: number, both: number, onlySecond: number }}
-     */
-    getDoctrineOverlap(first, second, works = []) {
-        const result = { onlyFirst: 0, both: 0, onlySecond: 0 };
-        this.graph.forEachNode((id, attributes) => {
-            if (attributes.data.type !== 'main') return;
-            if (works.length > 0 && !works.includes(attributes.data.work)) return;
-            const own = this.#getDoctrinesFromNodeID(id);
-            const a = own.includes(first);
-            const b = own.includes(second);
-            if (a && b) result.both++;
-            else if (a) result.onlyFirst++;
-            else if (b) result.onlySecond++;
-        });
-        return result;
-    }
-
-    /**
-     * Summary of the passages of Origen tagged with the selected doctrines.
-     * Book filters are ignored here: they select verses, not passages.
-     * @param {string[]} doctrines - Selected doctrines (at least one)
-     * @param {'any'|'all'} mode - Passages tagged with any / all of the doctrines
-     * @param {string[]} works - Selected works of Origen (empty = all works)
-     * @param {string|null} only - Passages tagged with this doctrine and none of the others
-     * @return {{
-     *   passageCount: number,
-     *   verseCount: number,
-     *   verses: { id: string, reference: string, count: number }[],
-     *   works: { work: string, count: number }[],
-     *   coDoctrines: { doctrine: string, count: number }[]
-     * }}
-     */
-    getDoctrineSummary(doctrines, mode, works = [], only = null) {
-        const passages = this.graph.filterNodes((id, attributes) => {
-            if (attributes.data.type !== 'main') return false;
-            if (works.length > 0 && !works.includes(attributes.data.work)) return false;
-            return this.#passageMatchesDoctrines(id, doctrines, mode, only);
-        });
-
-        /** @type {Map<string, number>} */
-        const verseCounts = new Map();
-        /** @type {Map<string, number>} */
-        const workCounts = new Map();
-        /** @type {Map<string, number>} */
-        const coCounts = new Map();
-
-        for (const passageID of passages) {
-            const data = this.graph.getNodeAttribute(passageID, 'data');
-            workCounts.set(data.work, (workCounts.get(data.work) ?? 0) + 1);
-            for (const verseID of this.graph.neighbors(passageID)) {
-                verseCounts.set(verseID, (verseCounts.get(verseID) ?? 0) + 1);
-            }
-            for (const doctrine of this.#getDoctrinesFromNodeID(passageID)) {
-                if (!doctrines.includes(doctrine)) {
-                    coCounts.set(doctrine, (coCounts.get(doctrine) ?? 0) + 1);
-                }
-            }
-        }
-
-        const verses = Array.from(verseCounts, ([id, count]) => ({
-                id,
-                reference: this.graph.getNodeAttribute(id, 'data').reference.trim(),
-                count
-            }))
-            .sort((a, b) => b.count - a.count || a.reference.localeCompare(b.reference, 'en', { numeric: true }));
-
-        return {
-            passageCount: passages.length,
-            verseCount: verseCounts.size,
-            verses,
-            works: Array.from(workCounts, ([work, count]) => ({ work, count }))
-                .sort((a, b) => b.count - a.count || a.work.localeCompare(b.work)),
-            coDoctrines: Array.from(coCounts, ([doctrine, count]) => ({ doctrine, count }))
-                .sort((a, b) => b.count - a.count || a.doctrine.localeCompare(b.doctrine))
-        };
     }
 
     /**

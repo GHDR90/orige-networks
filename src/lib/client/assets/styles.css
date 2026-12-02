@@ -648,6 +648,15 @@ button, input {
 .kicker-passage { color: #23606C; }
 .kicker-doctrine { color: var(--plum); }
 
+.details-context {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.2rem 0.75rem;
+    font-size: 0.85rem;
+    color: var(--ink);
+    margin: 0 0 0.3rem;
+}
+
 .back-link {
     display: block;
     margin: 0 0 0.2rem;
