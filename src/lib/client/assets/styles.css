@@ -718,7 +718,7 @@ button, input {
     }
 
     .welcome-card p {
-        display: none;
+        font-size: 0.8rem;
     }
 
     .legend,
