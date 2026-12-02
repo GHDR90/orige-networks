@@ -284,6 +284,69 @@ class GraphViewModel {
      * @return {{ totalNodes: number, totalEdges: number }}
      */
     /**
+     * Doctrines linked to a node, with counts.
+     * For a biblical verse: number of distinct passages quoting it that carry each doctrine.
+     * For a passage of Origen: its own doctrines (count = 1 each).
+     * @param {string} nodeID
+     * @return {{ doctrine: string, count: number }[]} - Sorted by count (desc), then name
+     */
+    getDoctrineCountsFromNodeID(nodeID) {
+        const data = this.graph.getNodeAttribute(nodeID, 'data');
+        /** @type {Map<string, number>} */
+        const counts = new Map();
+
+        if (data.type === 'main') {
+            for (const doctrine of this.#getDoctrinesFromNodeID(nodeID)) {
+                counts.set(doctrine, 1);
+            }
+        } else {
+            // graph.neighbors() returns each passage once, even if it quotes the verse twice
+            for (const passageID of this.graph.neighbors(nodeID)) {
+                for (const doctrine of this.#getDoctrinesFromNodeID(passageID)) {
+                    counts.set(doctrine, (counts.get(doctrine) ?? 0) + 1);
+                }
+            }
+        }
+
+        return Array.from(counts, ([doctrine, count]) => ({ doctrine, count }))
+            .sort((a, b) => b.count - a.count || a.doctrine.localeCompare(b.doctrine));
+    }
+
+    /**
+     * For a biblical verse: the passages quoting it, grouped by Origen's work.
+     * @param {string} nodeID
+     * @return {{ work: string, passages: { id: string, reference: string }[] }[]} - Largest groups first
+     */
+    getPassagesByWorkFromNodeID(nodeID) {
+        /** @type {Map<string, { id: string, reference: string }[]>} */
+        const groups = new Map();
+
+        for (const passageID of this.graph.neighbors(nodeID)) {
+            const data = this.graph.getNodeAttribute(passageID, 'data');
+            const list = groups.get(data.work) ?? [];
+            list.push({ id: passageID, reference: data.reference });
+            groups.set(data.work, list);
+        }
+
+        return Array.from(groups, ([work, passages]) => ({
+                work,
+                passages: passages.sort((a, b) => a.reference.localeCompare(b.reference, 'en', { numeric: true }))
+            }))
+            .sort((a, b) => b.passages.length - a.passages.length || a.work.localeCompare(b.work));
+    }
+
+    /**
+     * For a passage of Origen: the biblical verses it quotes, in reading order of the references.
+     * @param {string} nodeID
+     * @return {{ id: string, reference: string }[]}
+     */
+    getQuotedVersesFromNodeID(nodeID) {
+        return this.graph.neighbors(nodeID)
+            .map(id => ({ id, reference: this.graph.getNodeAttribute(id, 'data').reference.trim() }))
+            .sort((a, b) => a.reference.localeCompare(b.reference, 'en', { numeric: true }));
+    }
+
+    /**
      * Finds the node whose reference matches exactly (e.g. "1Cor 1:30" or "Princ. 1.2.8")
      * @param {string} reference
      * @return {string|null} - The node ID, or null when there is no such node

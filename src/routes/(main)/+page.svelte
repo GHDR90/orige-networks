@@ -126,6 +126,63 @@
         };
     });
 
+    /** Items shown before a "show all" toggle in the details panel */
+    const DETAILS_PREVIEW = { CO_QUOTATIONS: 8, DOCTRINES: 8, QUOTED_VERSES: 24 };
+
+    /** Expanded state of the details panel sections (reset when the selection changes) */
+    let detailsExpanded = $state({ coQuotations: false, doctrines: false, quotedVerses: false, works: /** @type {string[]} */ ([]) });
+
+    $effect(() => {
+        graphViewState.currentSelection; // reset on every new selection
+        detailsExpanded = { coQuotations: false, doctrines: false, quotedVerses: false, works: [] };
+    });
+
+    /** Doctrines of the selected node, with counts */
+    let selectedDoctrineCounts = $derived(
+        graphViewState.currentSelection === null ? [] : graphViewModel.getDoctrineCountsFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** For a selected verse: the passages quoting it, grouped by work */
+    let selectedPassagesByWork = $derived(
+        graphViewState.currentSelection === null || selectedNodeDetails?.data.type === "main"
+            ? []
+            : graphViewModel.getPassagesByWorkFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** For a selected passage: the verses it quotes */
+    let selectedQuotedVerses = $derived(
+        graphViewState.currentSelection === null || selectedNodeDetails?.data.type !== "main"
+            ? []
+            : graphViewModel.getQuotedVersesFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** Highest co-quotation count, to scale the bars */
+    let coQuotationMax = $derived(selectedCoQuotations?.listed[0]?.count ?? 1);
+
+    /**
+     * Moves the selection to another node from the details panel.
+     * If the node is currently hidden, it is searched for so that it appears.
+     * @param {string} id
+     */
+    function goToNode(id) {
+        if (graphViewState.hiddenNodes.has(id)) {
+            const reference = graphViewModel.graph.getNodeAttribute(id, 'data').reference.trim();
+            queryState.queryString = reference;
+            graphViewState.showHiddenNeighbors = true;
+        }
+        graphViewState.currentSelection = id;
+        centerOnNode(id);
+    }
+
+    /**
+     * @param {string} work
+     */
+    function toggleWork(work) {
+        detailsExpanded.works = detailsExpanded.works.includes(work)
+            ? detailsExpanded.works.filter(w => w !== work)
+            : [...detailsExpanded.works, work];
+    }
+
     function generatePanelHeaderWithFilterCount(header, filterType) {
         let count = queryState.filters.filter(f => filterType === f.type).length;
         if (count === 0) {
@@ -564,13 +621,6 @@
 
 </script>
 
-{#snippet info(/** @type {string} */ title, /** @type {string} */ text)}
-    <div>
-        <p class="details-key">{title}</p>
-        <p class="details-value">{text.trim().length > 0 ? text : 'None'}</p>
-    </div>
-{/snippet}
-
 <div class="explore">
 
     <aside class="explore-sidebar" aria-label="Search and filters">
@@ -713,41 +763,125 @@
     >
         {#if graphViewState.currentSelection && selectedNodeDetails}
         <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
-        <Panel
-                header={selectedNodeDetails.data.reference}
-                isCollapsible={false}
-        >
-            {@render info("Work", selectedNodeDetails.data.work)}
-            {@render info("Reference", selectedNodeDetails.data.reference)}
-            {@render info("ID", graphViewState.currentSelection)}
-            {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
-
-            {#if selectedNodeDetails.data.type === "main"}
-                {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
-                    .sort((a, b) => a.localeCompare(b))
-                    .join(', '))}
-            {:else}
-                {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
-                    .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
-                    .sort((a, b) => a.localeCompare(b))
-                    .join(', '))}
-
-                {#if selectedCoQuotations}
-                    {@render info(
-                        "Most often quoted with (number of shared passages)",
-                        selectedCoQuotations.listed
-                            .map(item => `${item.reference} (${item.count})`)
-                            .join(', ')
-                    )}
-                    {#if selectedCoQuotations.onceOnly > 0}
-                        <p class="details-value italic">
-                            {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
-                        </p>
-                    {/if}
+        {@const isPassage = selectedNodeDetails.data.type === "main"}
+        {@const reference = selectedNodeDetails.data.reference.trim()}
+        <header class="details-header">
+            <p class="details-kicker" class:kicker-passage={isPassage} class:kicker-verse={!isPassage}>
+                {isPassage ? 'Passage of Origen' : 'Biblical verse'} · {selectedNodeDetails.data.work}
+            </p>
+            <h2 class="details-title">{reference}</h2>
+            <p class="details-subtitle">
+                {#if isPassage}
+                    Quotes {selectedQuotedVerses.length} biblical {selectedQuotedVerses.length === 1 ? 'verse' : 'verses'}
+                {:else}
+                    {@const passageCount = selectedPassagesByWork.reduce((sum, g) => sum + g.passages.length, 0)}
+                    Quoted in {passageCount} {passageCount === 1 ? 'passage' : 'passages'}
+                    of {selectedPassagesByWork.length} {selectedPassagesByWork.length === 1 ? 'work' : 'works'}
                 {/if}
-            {/if}
+            </p>
+        </header>
 
-        </Panel>
+        {#if !isPassage && selectedCoQuotations}
+            <section class="details-section">
+                <h3 class="details-key">Most often quoted with</h3>
+                {#if selectedCoQuotations.listed.length > 0}
+                    <p class="details-note">Number of passages quoting both verses</p>
+                    <ul class="bar-list">
+                        {#each (detailsExpanded.coQuotations ? selectedCoQuotations.listed : selectedCoQuotations.listed.slice(0, DETAILS_PREVIEW.CO_QUOTATIONS)) as item (item.id)}
+                            <li>
+                                <button type="button" class="bar-row" onclick={() => goToNode(item.id)} title="Go to {item.reference.trim()}">
+                                    <span class="bar-label">{item.reference.trim()}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / coQuotationMax) * 100)}%"></span></span>
+                                    <span class="bar-count">{item.count}</span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if selectedCoQuotations.listed.length > DETAILS_PREVIEW.CO_QUOTATIONS}
+                        <button type="button" class="link-button" onclick={() => { detailsExpanded.coQuotations = !detailsExpanded.coQuotations; }}>
+                            {detailsExpanded.coQuotations ? 'Show fewer' : `Show all ${selectedCoQuotations.listed.length}`}
+                        </button>
+                    {/if}
+                {:else}
+                    <p class="details-note">No verse is quoted together with it in more than one passage.</p>
+                {/if}
+                {#if selectedCoQuotations.onceOnly > 0}
+                    <p class="details-note">
+                        + {selectedCoQuotations.onceOnly} other {selectedCoQuotations.onceOnly === 1 ? 'verse' : 'verses'} quoted together with it in a single passage.
+                    </p>
+                {/if}
+            </section>
+        {/if}
+
+        {#if isPassage}
+            <section class="details-section">
+                <h3 class="details-key">Biblical verses quoted</h3>
+                {#if selectedQuotedVerses.length > 0}
+                    <div class="chip-row">
+                        {#each (detailsExpanded.quotedVerses ? selectedQuotedVerses : selectedQuotedVerses.slice(0, DETAILS_PREVIEW.QUOTED_VERSES)) as verse (verse.id)}
+                            <button type="button" class="chip chip-verse chip-small" onclick={() => goToNode(verse.id)}>{verse.reference}</button>
+                        {/each}
+                    </div>
+                    {#if selectedQuotedVerses.length > DETAILS_PREVIEW.QUOTED_VERSES}
+                        <button type="button" class="link-button" onclick={() => { detailsExpanded.quotedVerses = !detailsExpanded.quotedVerses; }}>
+                            {detailsExpanded.quotedVerses ? 'Show fewer' : `Show all ${selectedQuotedVerses.length}`}
+                        </button>
+                    {/if}
+                {:else}
+                    <p class="details-note">None</p>
+                {/if}
+            </section>
+        {/if}
+
+        <section class="details-section">
+            <h3 class="details-key">Doctrines</h3>
+            {#if selectedDoctrineCounts.length > 0}
+                {#if !isPassage}
+                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click to filter.</p>
+                {:else}
+                    <p class="details-note">Click to filter the network by a doctrine.</p>
+                {/if}
+                <div class="chip-row">
+                    {#each (detailsExpanded.doctrines ? selectedDoctrineCounts : selectedDoctrineCounts.slice(0, DETAILS_PREVIEW.DOCTRINES)) as item (item.doctrine)}
+                        <button type="button" class="chip chip-doctrine chip-small" onclick={() => tryDoctrine(item.doctrine)}>
+                            {item.doctrine}{#if !isPassage}<span class="chip-count">{item.count}</span>{/if}
+                        </button>
+                    {/each}
+                </div>
+                {#if selectedDoctrineCounts.length > DETAILS_PREVIEW.DOCTRINES}
+                    <button type="button" class="link-button" onclick={() => { detailsExpanded.doctrines = !detailsExpanded.doctrines; }}>
+                        {detailsExpanded.doctrines ? 'Show fewer' : `+ ${selectedDoctrineCounts.length - DETAILS_PREVIEW.DOCTRINES} more`}
+                    </button>
+                {/if}
+            {:else}
+                <p class="details-note">None</p>
+            {/if}
+        </section>
+
+        {#if !isPassage}
+            <section class="details-section">
+                <h3 class="details-key">Quoted in</h3>
+                <ul class="work-list">
+                    {#each selectedPassagesByWork as group (group.work)}
+                        {@const open = detailsExpanded.works.includes(group.work)}
+                        <li>
+                            <button type="button" class="work-row" aria-expanded={open} onclick={() => toggleWork(group.work)}>
+                                <span class="work-chevron" class:open>›</span>
+                                <span class="work-name">{group.work}</span>
+                                <span class="work-count">{group.passages.length}</span>
+                            </button>
+                            {#if open}
+                                <div class="chip-row work-passages">
+                                    {#each group.passages as passage (passage.id)}
+                                        <button type="button" class="chip chip-passage chip-small" onclick={() => goToNode(passage.id)}>{passage.reference.trim()}</button>
+                                    {/each}
+                                </div>
+                            {/if}
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+        {/if}
         {/if}
     </div>
 </div>
