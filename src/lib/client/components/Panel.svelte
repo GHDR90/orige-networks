@@ -5,6 +5,7 @@
     let {
         header,
         count = null,
+        accent = null,
         isCollapsible = true,
         startCollapsed = true,
         isFilterPanel = false,
@@ -26,7 +27,7 @@
     let showModes = $derived(isFilterPanel && (filterOptions.filterModes?.length ?? 0) > 1);
 </script>
 
-<div class="panel" class:panel-collapsible={isCollapsible}>
+<div class="panel {accent ? `accent-${accent}` : ''}" class:panel-collapsible={isCollapsible}>
     <div class="panel-header">
         {#if isCollapsible}
             <button
@@ -36,6 +37,9 @@
                     onclick={toggleCollapse}
             >
                 <svg class="chevron" class:chevron-open={!isCollapsed} aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="9 6 15 12 9 18"></polyline></svg>
+                {#if accent}
+                    <span class="accent-dot" aria-hidden="true"></span>
+                {/if}
                 <span class="panel-title">{header}</span>
                 {#if count !== null}
                     <span class="count-chip">{count}</span>

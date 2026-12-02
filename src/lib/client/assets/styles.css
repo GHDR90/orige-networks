@@ -15,6 +15,7 @@
     --teal-dark: #1E5A66;
     --amber: #D99A3E;       /* biblical verses */
     --selected: #C24E33;    /* selected node */
+    --plum: #7A5C93;        /* doctrines (filter panel only) */
     --graph-background: #FFFFFF;
 
     /* Kept for older rules and the text pages */
@@ -31,7 +32,7 @@
     --large-gap: 1rem;
     --header-height: 3.5rem;
     --sidebar-width: 320px;
-    --details-width: 380px;
+    --details-width: 320px;
     --radius: 10px;
     --shadow: 0 1px 3px rgba(31, 27, 22, 0.10);
 
@@ -277,6 +278,31 @@ button, input {
     transition: transform 0.15s;
 }
 
+.switch-text {
+    display: flex;
+    flex-direction: column;
+    gap: 0.1rem;
+}
+
+.switch-hint {
+    font-size: 0.75rem;
+    color: var(--muted);
+    line-height: 1.35;
+}
+
+.switch-disabled {
+    cursor: default;
+}
+
+.switch-disabled .switch-text > span:first-child {
+    color: var(--muted);
+}
+
+.switch:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
 .switch:checked {
     background: var(--teal);
 }
@@ -331,6 +357,27 @@ button, input {
 
 .chevron-open {
     transform: rotate(90deg);
+}
+
+.accent-work { --accent: var(--teal); }
+.accent-doctrine { --accent: var(--plum); }
+.accent-reference { --accent: var(--amber); }
+
+.accent-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background: var(--accent);
+    flex-shrink: 0;
+}
+
+.panel[class*="accent-"] .count-chip {
+    background: color-mix(in srgb, var(--accent) 14%, white);
+    color: color-mix(in srgb, var(--accent) 70%, black);
+}
+
+.panel[class*="accent-"] .mode-option:has(input:checked) {
+    background: var(--accent);
 }
 
 .count-chip {
@@ -410,16 +457,16 @@ button, input {
 
 .welcome-card {
     position: absolute;
-    top: 1.5rem;
-    left: 1.5rem;
-    max-width: 420px;
+    top: 1rem;
+    left: 1rem;
+    max-width: 330px;
     background: rgba(255, 255, 255, 0.97);
     border: 1px solid var(--line);
     border-radius: 12px;
-    padding: 1.35rem 1.5rem;
+    padding: 0.9rem 1rem;
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.55rem;
     box-shadow: 0 2px 8px rgba(31, 27, 22, 0.08);
 }
 
@@ -427,20 +474,20 @@ button, input {
     margin: 0;
     padding-right: 1.5rem;
     font-family: var(--font-serif);
-    font-size: 1.6rem;
+    font-size: 1.15rem;
     font-weight: 600;
-    line-height: 1.2;
+    line-height: 1.25;
 }
 
 .welcome-card p {
     margin: 0;
-    font-size: 0.93rem;
+    font-size: 0.85rem;
     line-height: 1.55;
     color: var(--text);
 }
 
 .welcome-figures {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
     color: var(--muted);
 }
 
@@ -451,14 +498,14 @@ button, input {
 }
 
 .chip {
-    min-height: 36px;
-    padding: 0 0.9rem;
+    min-height: 32px;
+    padding: 0 0.75rem;
     border-radius: 999px;
     border: 1px solid var(--line);
     background: var(--chip);
     color: var(--ink);
     cursor: pointer;
-    font-size: 0.87rem;
+    font-size: 0.8rem;
 }
 
 .chip:hover {
@@ -588,7 +635,7 @@ button, input {
     margin: 0.5rem 0 0.75rem;
 }
 
-#details-panel .switch-row {
+#details-panel .panel-title {
     padding-right: 2.5rem; /* room for the close button */
 }
 

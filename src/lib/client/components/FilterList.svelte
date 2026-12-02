@@ -131,7 +131,7 @@
     }
 
     .filter-element > input {
-        accent-color: var(--teal);
+        accent-color: var(--accent, var(--teal));
         width: 16px;
         height: 16px;
         flex-shrink: 0;

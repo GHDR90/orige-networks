@@ -295,6 +295,19 @@
         }
     })
 
+    // A new free-text search shows by default what the results are linked to
+    // (the user can switch it off; filters alone do not switch it on)
+    let previousQuery = '';
+    $effect(() => {
+        const query = queryState.queryString.trim();
+        untrack(() => {
+            if (query !== '' && previousQuery === '') {
+                graphViewState.showHiddenNeighbors = true;
+            }
+            previousQuery = query;
+        });
+    });
+
     // Effect for text and filter queries
     $effect(() => {
         queryState.queryString;
@@ -560,12 +573,28 @@
                 <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
                 <input id="search-input" type="text" bind:value={queryState.queryString} placeholder="A verse (John 1:1) or a passage (Princ. 1.2.8)">
             </div>
-            {#if graphViewState.hiddenNodes.size > 0}
-                <label class="switch-row">
-                    <span>Show hidden neighbors</span>
-                    <input type="checkbox" class="switch" bind:checked={graphViewState.showHiddenNeighbors}>
-                </label>
-            {/if}
+        </div>
+
+        <div class="sidebar-section">
+            <span class="eyebrow">Show</span>
+            <label class="switch-row" class:switch-disabled={graphViewState.hiddenNodes.size === 0}>
+                <span class="switch-text">
+                    <span>What the results are linked to</span>
+                    <span class="switch-hint">The passages that quote a verse found, or the verses quoted in a passage found</span>
+                </span>
+                <input type="checkbox" class="switch" disabled={graphViewState.hiddenNodes.size === 0} bind:checked={graphViewState.showHiddenNeighbors}>
+            </label>
+            <label class="switch-row" class:switch-disabled={!graphViewState.currentSelection}>
+                <span class="switch-text">
+                    <span>Second-degree links</span>
+                    <span class="switch-hint">
+                        {graphViewState.currentSelection
+                            ? 'For the selected dot: e.g. the verses quoted together with a verse'
+                            : 'Click a dot first'}
+                    </span>
+                </span>
+                <input type="checkbox" class="switch" disabled={!graphViewState.currentSelection} bind:checked={graphViewState.unfadeRelatedNodes}>
+            </label>
         </div>
 
         <div class="sidebar-section">
@@ -573,6 +602,7 @@
 
             <Panel
                     header={generatePanelHeaderWithFilterCount("Works of Origen", "work")}
+                    accent="work"
                     count={facets.works.length}
                     isFilterPanel={true}
                     filterOptions={{
@@ -588,6 +618,7 @@
 
             <Panel
                     header={generatePanelHeaderWithFilterCount("Doctrines", "doctrine")}
+                    accent="doctrine"
                     count={facets.doctrines.length}
                     isFilterPanel={true}
                     filterOptions={{
@@ -603,6 +634,7 @@
 
             <Panel
                     header={generatePanelHeaderWithFilterCount("Biblical books", "reference")}
+                    accent="reference"
                     count={facets.quotedReferences.length}
                     isFilterPanel={true}
                     filterOptions={{
@@ -633,15 +665,11 @@
             <div class="welcome-card">
                 <button type="button" class="close-button" aria-label="Close the introduction" onclick={() => { welcomeDismissed = true; }}>×</button>
                 <h1>Explore how Origen thinks with Scripture</h1>
-                <p>
-                    Each dot is a passage of Origen or a biblical verse he quotes. Lines join a passage to the verses it quotes.
-                    Search a verse or a passage, or filter by doctrine, to see the clusters of Scripture behind his theology.
-                </p>
-                <span class="eyebrow">Try</span>
+                <p>Each dot is a passage of Origen or a biblical verse he quotes. Start from an example:</p>
                 <div class="chip-row">
-                    <button type="button" class="chip chip-verse" onclick={() => tryReference('1Cor 1:30')}>1Cor 1:30</button>
-                    <button type="button" class="chip chip-passage" onclick={() => tryReference('Princ. 1.2.8')}>Princ. 1.2.8</button>
-                    <button type="button" class="chip" onclick={() => tryDoctrine('Epinoiai (Aspects)')}>Doctrine: Epinoiai</button>
+                    <button type="button" class="chip chip-verse" onclick={() => tryReference('2Tim 3:16')}>2Tim 3:16</button>
+                    <button type="button" class="chip chip-passage" onclick={() => tryReference('Princ. 4.2.4')}>Princ. 4.2.4</button>
+                    <button type="button" class="chip" onclick={() => tryDoctrine('Angel of the Nations')}>Doctrine: Angel of the Nations</button>
                 </div>
                 <span class="welcome-figures">
                     {datasetFigures.passages.toLocaleString('en')} passages · {datasetFigures.works} works · {datasetFigures.doctrines} doctrines
@@ -674,10 +702,6 @@
     >
         {#if graphViewState.currentSelection && selectedNodeDetails}
         <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
-        <label class="switch-row">
-            <span>Show extra degree of neighbors</span>
-            <input type="checkbox" class="switch" bind:checked={graphViewState.unfadeRelatedNodes}>
-        </label>
         <Panel
                 header={selectedNodeDetails.data.reference}
                 isCollapsible={false}
