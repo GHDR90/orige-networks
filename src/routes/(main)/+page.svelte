@@ -29,6 +29,7 @@
      * @prop {string} queryString
      * @prop {Filter[]} filters
      * @prop {{ work: string, doctrine: string, reference: string }} filterModes
+     * @prop {string|null} doctrineOnly - With two doctrines: only the passages tagged with this one and not the other
      */
 
     /**
@@ -41,7 +42,8 @@
             work: 'any',
             doctrine: 'any',
             reference: 'any'
-        }
+        },
+        doctrineOnly: null
     });
 
     /**
@@ -125,6 +127,191 @@
             onceOnly: all.filter(item => item.count < CO_QUOTATION_MIN_COUNT).length
         };
     });
+
+    /** Items shown before a "show all" toggle in the details panel */
+    const DETAILS_PREVIEW = { CO_QUOTATIONS: 8, DOCTRINES: 8, QUOTED_VERSES: 24 };
+
+    /** Expanded state of the details panel sections (reset when the selection changes) */
+    let detailsExpanded = $state({ coQuotations: false, doctrines: false, quotedVerses: false, works: /** @type {string[]} */ ([]) });
+
+    $effect(() => {
+        graphViewState.currentSelection; // reset on every new selection
+        detailsExpanded = { coQuotations: false, doctrines: false, quotedVerses: false, works: [] };
+    });
+
+    /** Doctrines of the selected node, with counts */
+    let selectedDoctrineCounts = $derived(
+        graphViewState.currentSelection === null ? [] : graphViewModel.getDoctrineCountsFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** For a selected verse: the passages quoting it, grouped by work */
+    let selectedPassagesByWork = $derived(
+        graphViewState.currentSelection === null || selectedNodeDetails?.data.type === "main"
+            ? []
+            : graphViewModel.getPassagesByWorkFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** For a selected passage: the verses it quotes */
+    let selectedQuotedVerses = $derived(
+        graphViewState.currentSelection === null || selectedNodeDetails?.data.type !== "main"
+            ? []
+            : graphViewModel.getQuotedVersesFromNodeID(graphViewState.currentSelection)
+    );
+
+    /** Highest co-quotation count, to scale the bars */
+    let coQuotationMax = $derived(selectedCoQuotations?.listed[0]?.count ?? 1);
+
+    /** Highest doctrine count, to scale the bars */
+    let doctrineMax = $derived(selectedDoctrineCounts[0]?.count ?? 1);
+
+    /**
+     * Moves the selection to another node from the details panel.
+     * If the node is currently hidden, it is searched for so that it appears.
+     * @param {string} id
+     */
+    function goToNode(id) {
+        if (graphViewState.hiddenNodes.has(id)) {
+            const reference = graphViewModel.graph.getNodeAttribute(id, 'data').reference.trim();
+            queryState.queryString = reference;
+            graphViewState.showHiddenNeighbors = true;
+        }
+        graphViewState.currentSelection = id;
+        centerOnNode(id);
+    }
+
+    /**
+     * From the details panel: shows the network of one doctrine
+     * (clears the search and the other doctrine filters, keeps work/book filters)
+     * @param {string} doctrine
+     */
+    function goToDoctrine(doctrine) {
+        queryState.queryString = '';
+        // Only the doctrine's own passages and verses, as when starting from a doctrine
+        graphViewState.showHiddenNeighbors = false;
+        queryState.filters = [
+            ...queryState.filters.filter(f => f.type !== 'doctrine'),
+            { type: 'doctrine', value: doctrine }
+        ];
+        graphViewState.currentSelection = null;
+        sigma?.getCamera().animatedReset({ duration: 250 });
+    }
+
+    /**
+     * @param {string} work
+     */
+    function toggleWork(work) {
+        detailsExpanded.works = detailsExpanded.works.includes(work)
+            ? detailsExpanded.works.filter(w => w !== work)
+            : [...detailsExpanded.works, work];
+    }
+
+    /** Doctrines currently used as filters */
+    let activeDoctrines = $derived(queryState.filters.filter(f => f.type === 'doctrine').map(f => f.value));
+
+    /** The doctrine summary was closed by the user (reopens when the filters change) */
+    let doctrineSummaryDismissed = $state(false);
+
+    $effect(() => {
+        queryState.filters.length;
+        activeDoctrines.join('|');
+        queryState.filterModes.doctrine;
+        doctrineSummaryDismissed = false;
+        // A different set of doctrines: back to the normal combination
+        untrack(() => {
+            if (queryState.doctrineOnly && (activeDoctrines.length !== 2 || !activeDoctrines.includes(queryState.doctrineOnly))) {
+                queryState.doctrineOnly = null;
+            }
+        });
+    });
+
+    /** Whether the right panel shows the summary of the selected doctrines */
+    let showDoctrineSummary = $derived(
+        activeDoctrines.length > 0
+        && queryState.queryString.trim() === ''
+        && graphViewState.currentSelection === null
+        && !doctrineSummaryDismissed
+    );
+
+    /** "Only one of the two doctrines" is in use (two doctrines selected) */
+    let doctrineOnlyActive = $derived(
+        activeDoctrines.length === 2 && queryState.doctrineOnly && activeDoctrines.includes(queryState.doctrineOnly)
+            ? queryState.doctrineOnly
+            : null
+    );
+
+    let doctrineSummary = $derived(
+        activeDoctrines.length === 0 || queryState.queryString.trim() !== ''
+            ? null
+            : graphViewModel.getDoctrineSummary(
+                activeDoctrines,
+                queryState.filterModes.doctrine === 'all' ? 'all' : 'any',
+                queryState.filters.filter(f => f.type === 'work').map(f => f.value),
+                doctrineOnlyActive
+            )
+    );
+
+    /** With exactly two doctrines: how their passages overlap */
+    let doctrineOverlap = $derived(
+        activeDoctrines.length !== 2 || queryState.queryString.trim() !== ''
+            ? null
+            : graphViewModel.getDoctrineOverlap(
+                activeDoctrines[0],
+                activeDoctrines[1],
+                queryState.filters.filter(f => f.type === 'work').map(f => f.value)
+            )
+    );
+
+    /**
+     * How to combine the selected doctrines
+     * @param {'any'|'all'|'only'} choice
+     * @param {string|null} doctrine - For 'only'
+     */
+    function setDoctrineCombination(choice, doctrine = null) {
+        if (choice === 'only') {
+            queryState.doctrineOnly = doctrine;
+        } else {
+            queryState.doctrineOnly = null;
+            queryState.filterModes.doctrine = choice;
+        }
+    }
+
+    /** Current combination of two doctrines: 'any', 'all', or the doctrine shown alone */
+    let doctrineCombination = $derived(
+        doctrineOnlyActive ?? (queryState.filterModes.doctrine === 'all' ? 'all' : 'any')
+    );
+
+    /** Whether the right panel is open (node details or doctrine summary) */
+    let detailsPanelOpen = $derived(graphViewState.currentSelection !== null || showDoctrineSummary);
+
+    /** Items shown before "show all" in the doctrine summary */
+    const SUMMARY_PREVIEW = { VERSES: 8, CO_DOCTRINES: 6 };
+    let summaryExpanded = $state({ verses: false });
+
+    /**
+     * From the doctrine summary: adds a doctrine and shows the passages tagged with all of them
+     * @param {string} doctrine
+     */
+    function addDoctrine(doctrine) {
+        if (!activeDoctrines.includes(doctrine)) {
+            queryState.filters = [...queryState.filters, { type: 'doctrine', value: doctrine }];
+        }
+        queryState.filterModes.doctrine = 'all';
+        queryState.doctrineOnly = null;
+    }
+
+    /**
+     * Removes one active filter
+     * @param {{ type: string, value: string }} filter
+     */
+    function removeFilter(filter) {
+        queryState.filters = queryState.filters.filter(f => !(f.type === filter.type && f.value === filter.value));
+    }
+
+    /** Short label of a work of Origen, e.g. "Comm.Rom." from "Commentarii in Romanos (Comm.Rom.)" */
+    function shortWork(/** @type {string} */ work) {
+        const m = work.match(/\(([^()]*)\)\s*$/);
+        return m ? m[1] : work;
+    }
 
     function generatePanelHeaderWithFilterCount(header, filterType) {
         let count = queryState.filters.filter(f => filterType === f.type).length;
@@ -322,6 +509,7 @@
         queryState.filterModes.work;
         queryState.filterModes.doctrine;
         queryState.filterModes.reference;
+        queryState.doctrineOnly;
         graphViewState.showHiddenNeighbors;
 
         untrack(() => {
@@ -345,7 +533,7 @@
 
     // The details panel takes space from the graph: let sigma adapt to the new size
     $effect(() => {
-        graphViewState.currentSelection === null;
+        detailsPanelOpen;
         tick().then(() => {
             if (sigma) {
                 sigma.resize();
@@ -417,8 +605,8 @@
      */
     function applySearch() {
 
-        let { queryString, filters, filterModes } = $state.snapshot(queryState);
-        let results = graphViewModel.search(queryString, filters, filterModes)
+        let { queryString, filters, filterModes, doctrineOnly } = $state.snapshot(queryState);
+        let results = graphViewModel.search(queryString, filters, filterModes, activeDoctrines.length === 2 ? doctrineOnly : null)
 
         if (graphViewState.currentSelection && !results.resultSet.has(graphViewState.currentSelection)) {
             graphViewState.currentSelection = null;
@@ -564,13 +752,6 @@
 
 </script>
 
-{#snippet info(/** @type {string} */ title, /** @type {string} */ text)}
-    <div>
-        <p class="details-key">{title}</p>
-        <p class="details-value">{text.trim().length > 0 ? text : 'None'}</p>
-    </div>
-{/snippet}
-
 <div class="explore">
 
     <aside class="explore-sidebar" aria-label="Search and filters">
@@ -581,6 +762,37 @@
                 <input id="search-input" type="text" bind:value={queryState.queryString} placeholder="A verse (John 1:1) or a passage (Princ. 1.2.8)">
             </div>
         </div>
+
+        {#if queryState.filters.length > 0}
+            <div class="sidebar-section active-filters">
+                <span class="eyebrow">Active filters</span>
+                <div class="chip-row">
+                    {#each queryState.filters as filter (filter.type + filter.value)}
+                        <span class="filter-chip accent-{filter.type}">
+                            <span class="accent-dot" aria-hidden="true"></span>
+                            <span class="filter-chip-label" title={filter.value}>{filter.type === 'work' ? shortWork(filter.value) : filter.value}</span>
+                            <button type="button" aria-label="Remove filter {filter.value}" onclick={() => removeFilter(filter)}>×</button>
+                        </span>
+                    {/each}
+                </div>
+                {#if activeDoctrines.length > 1}
+                    {@const two = activeDoctrines.length === 2}
+                    <div class="combine-row">
+                        <span>Passages tagged with</span>
+                        <span class="mode-toggle accent-doctrine" role="group" aria-label="How to combine the selected doctrines">
+                            <button type="button" class="mode-option" aria-pressed={doctrineCombination === 'any'} onclick={() => setDoctrineCombination('any')}>{two ? 'either' : 'at least one'}</button>
+                            <button type="button" class="mode-option" aria-pressed={doctrineCombination === 'all'} onclick={() => setDoctrineCombination('all')}>{two ? 'both' : 'all'}</button>
+                        </span>
+                        <span>of these doctrines</span>
+                    </div>
+                    {#if doctrineOnlyActive}
+                        <p class="switch-hint">
+                            Now showing only <strong>{doctrineOnlyActive}</strong>, without {activeDoctrines.find(d => d !== doctrineOnlyActive)}.
+                        </p>
+                    {/if}
+                {/if}
+            </div>
+        {/if}
 
         <div class="sidebar-section">
             <span class="eyebrow">Show</span>
@@ -709,45 +921,275 @@
 
     <div
             id="details-panel"
-            class:hidden={!graphViewState.currentSelection}
+            class:hidden={!detailsPanelOpen}
     >
         {#if graphViewState.currentSelection && selectedNodeDetails}
         <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
-        <Panel
-                header={selectedNodeDetails.data.reference}
-                isCollapsible={false}
-        >
-            {@render info("Work", selectedNodeDetails.data.work)}
-            {@render info("Reference", selectedNodeDetails.data.reference)}
-            {@render info("ID", graphViewState.currentSelection)}
-            {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
+        {#if activeDoctrines.length > 0 && queryState.queryString.trim() === ''}
+            <button type="button" class="link-button back-link" onclick={() => { graphViewState.currentSelection = null; }}>← Back to {activeDoctrines.length === 1 ? activeDoctrines[0] : 'the doctrines'}</button>
+        {/if}
+        {@const isPassage = selectedNodeDetails.data.type === "main"}
+        {@const reference = selectedNodeDetails.data.reference.trim()}
+        <header class="details-header">
+            <p class="details-kicker" class:kicker-passage={isPassage} class:kicker-verse={!isPassage}>
+                {isPassage ? 'Passage of Origen' : 'Biblical verse'} · {selectedNodeDetails.data.work}
+            </p>
+            <h2 class="details-title">{reference}</h2>
+            <p class="details-subtitle">
+                {#if isPassage}
+                    Quotes {selectedQuotedVerses.length} biblical {selectedQuotedVerses.length === 1 ? 'verse' : 'verses'}
+                {:else}
+                    {@const passageCount = selectedPassagesByWork.reduce((sum, g) => sum + g.passages.length, 0)}
+                    Quoted in {passageCount} {passageCount === 1 ? 'passage' : 'passages'}
+                    of {selectedPassagesByWork.length} {selectedPassagesByWork.length === 1 ? 'work' : 'works'}
+                {/if}
+            </p>
+        </header>
 
-            {#if selectedNodeDetails.data.type === "main"}
-                {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
-                    .sort((a, b) => a.localeCompare(b))
-                    .join(', '))}
+        <section class="details-section">
+            <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>Doctrines</h3>
+            {#if selectedDoctrineCounts.length > 0}
+                {#if !isPassage}
+                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click one to see its network.</p>
+                    <ul class="bar-list">
+                        {#each (detailsExpanded.doctrines ? selectedDoctrineCounts : selectedDoctrineCounts.slice(0, DETAILS_PREVIEW.DOCTRINES)) as item (item.doctrine)}
+                            <li>
+                                <button type="button" class="bar-row bar-stacked bar-doctrine" onclick={() => goToDoctrine(item.doctrine)} title="See the network of {item.doctrine}">
+                                    <span class="bar-label">{item.doctrine}</span>
+                                    <span class="bar-count">{item.count}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / doctrineMax) * 100)}%"></span></span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                {:else}
+                    <p class="details-note">Click one to see its network.</p>
+                    <div class="chip-row">
+                        {#each selectedDoctrineCounts as item (item.doctrine)}
+                            <button type="button" class="chip chip-doctrine chip-small" onclick={() => goToDoctrine(item.doctrine)}>{item.doctrine}</button>
+                        {/each}
+                    </div>
+                {/if}
+                {#if !isPassage && selectedDoctrineCounts.length > DETAILS_PREVIEW.DOCTRINES}
+                    <button type="button" class="link-button" onclick={() => { detailsExpanded.doctrines = !detailsExpanded.doctrines; }}>
+                        {detailsExpanded.doctrines ? 'Show fewer' : `Show all ${selectedDoctrineCounts.length}`}
+                    </button>
+                {/if}
             {:else}
-                {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
-                    .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
-                    .sort((a, b) => a.localeCompare(b))
-                    .join(', '))}
+                <p class="details-note">None</p>
+            {/if}
+        </section>
 
-                {#if selectedCoQuotations}
-                    {@render info(
-                        "Most often quoted with (number of shared passages)",
-                        selectedCoQuotations.listed
-                            .map(item => `${item.reference} (${item.count})`)
-                            .join(', ')
-                    )}
-                    {#if selectedCoQuotations.onceOnly > 0}
-                        <p class="details-value italic">
-                            {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
-                        </p>
+        {#if !isPassage && selectedCoQuotations}
+            <section class="details-section">
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Most often quoted with</h3>
+                {#if selectedCoQuotations.listed.length > 0}
+                    <p class="details-note">Number of passages quoting both verses</p>
+                    <ul class="bar-list">
+                        {#each (detailsExpanded.coQuotations ? selectedCoQuotations.listed : selectedCoQuotations.listed.slice(0, DETAILS_PREVIEW.CO_QUOTATIONS)) as item (item.id)}
+                            <li>
+                                <button type="button" class="bar-row" onclick={() => goToNode(item.id)} title="Go to {item.reference.trim()}">
+                                    <span class="bar-label">{item.reference.trim()}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / coQuotationMax) * 100)}%"></span></span>
+                                    <span class="bar-count">{item.count}</span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if selectedCoQuotations.listed.length > DETAILS_PREVIEW.CO_QUOTATIONS}
+                        <button type="button" class="link-button" onclick={() => { detailsExpanded.coQuotations = !detailsExpanded.coQuotations; }}>
+                            {detailsExpanded.coQuotations ? 'Show fewer' : `Show all ${selectedCoQuotations.listed.length}`}
+                        </button>
+                    {/if}
+                {:else}
+                    <p class="details-note">No verse is quoted together with it in more than one passage.</p>
+                {/if}
+                {#if selectedCoQuotations.onceOnly > 0}
+                    <p class="details-note">
+                        + {selectedCoQuotations.onceOnly} other {selectedCoQuotations.onceOnly === 1 ? 'verse' : 'verses'} quoted together with it in a single passage.
+                    </p>
+                {/if}
+            </section>
+        {/if}
+
+        {#if isPassage}
+            <section class="details-section">
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Biblical verses quoted</h3>
+                {#if selectedQuotedVerses.length > 0}
+                    <div class="chip-row">
+                        {#each (detailsExpanded.quotedVerses ? selectedQuotedVerses : selectedQuotedVerses.slice(0, DETAILS_PREVIEW.QUOTED_VERSES)) as verse (verse.id)}
+                            <button type="button" class="chip chip-verse chip-small" onclick={() => goToNode(verse.id)}>{verse.reference}</button>
+                        {/each}
+                    </div>
+                    {#if selectedQuotedVerses.length > DETAILS_PREVIEW.QUOTED_VERSES}
+                        <button type="button" class="link-button" onclick={() => { detailsExpanded.quotedVerses = !detailsExpanded.quotedVerses; }}>
+                            {detailsExpanded.quotedVerses ? 'Show fewer' : `Show all ${selectedQuotedVerses.length}`}
+                        </button>
+                    {/if}
+                {:else}
+                    <p class="details-note">None</p>
+                {/if}
+            </section>
+        {/if}
+
+        {#if !isPassage}
+            <section class="details-section">
+                <h3 class="details-key accent-work"><span class="accent-dot" aria-hidden="true"></span>Quoted in</h3>
+                <ul class="work-list">
+                    {#each selectedPassagesByWork as group (group.work)}
+                        {@const open = detailsExpanded.works.includes(group.work)}
+                        <li>
+                            <button type="button" class="work-row" aria-expanded={open} onclick={() => toggleWork(group.work)}>
+                                <span class="work-chevron" class:open>›</span>
+                                <span class="work-name">{group.work}</span>
+                                <span class="work-count">{group.passages.length}</span>
+                            </button>
+                            {#if open}
+                                <div class="chip-row work-passages">
+                                    {#each group.passages as passage (passage.id)}
+                                        <button type="button" class="chip chip-passage chip-small" onclick={() => goToNode(passage.id)}>{passage.reference.trim()}</button>
+                                    {/each}
+                                </div>
+                            {/if}
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+        {/if}
+        {:else if showDoctrineSummary && doctrineSummary}
+        {@const s = doctrineSummary}
+        {@const verseMax = s.verses[0]?.count ?? 1}
+        {@const workMax = s.works[0]?.count ?? 1}
+        {@const coMax = s.coDoctrines[0]?.count ?? 1}
+        <button type="button" class="close-button" aria-label="Close summary" onclick={() => { doctrineSummaryDismissed = true; }}>×</button>
+        <header class="details-header">
+            <p class="details-kicker kicker-doctrine">
+                {#if activeDoctrines.length === 1}
+                    Doctrine
+                {:else}
+                    {#if doctrineOnlyActive}
+                        2 doctrines · only one of them
+                    {:else}
+                        {activeDoctrines.length} doctrines · tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all') : (activeDoctrines.length === 2 ? 'either' : 'at least one')}
                     {/if}
                 {/if}
+            </p>
+            <h2 class="details-title">{activeDoctrines.join(' + ')}</h2>
+            <p class="details-subtitle">
+                {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if doctrineOnlyActive}{' '}tagged with {doctrineOnlyActive} but not {activeDoctrines.find(d => d !== doctrineOnlyActive)}{:else if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : (activeDoctrines.length === 2 ? 'either' : 'at least one of them')}{/if}
+                · {s.verseCount} {s.verseCount === 1 ? 'verse' : 'verses'} quoted
+                · {s.works.length} {s.works.length === 1 ? 'work' : 'works'}
+            </p>
+            {#if queryState.filters.some(f => f.type === 'work')}
+                <p class="details-note">Only in the selected works of Origen.</p>
             {/if}
+        </header>
 
-        </Panel>
+        {#if doctrineOverlap}
+            {@const o = doctrineOverlap}
+            {@const total = o.onlyFirst + o.both + o.onlySecond}
+            {@const parts = [
+                { key: activeDoctrines[0], label: `Only ${activeDoctrines[0]}`, count: o.onlyFirst, cls: 'seg-first', choice: 'only' },
+                { key: 'all', label: 'Both', count: o.both, cls: 'seg-both', choice: 'all' },
+                { key: activeDoctrines[1], label: `Only ${activeDoctrines[1]}`, count: o.onlySecond, cls: 'seg-second', choice: 'only' }
+            ]}
+            <section class="details-section">
+                <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>How the two doctrines overlap</h3>
+                <p class="details-note">Passages tagged with each. Click a part to show only those passages.</p>
+                {#if total > 0}
+                    <div class="overlap-bar" role="group" aria-label="Overlap of the two doctrines">
+                        {#each parts as part (part.cls)}
+                            {#if part.count > 0}
+                                <button type="button"
+                                        class="overlap-seg {part.cls}"
+                                        class:seg-active={doctrineCombination === part.key}
+                                        style="flex-grow: {part.count}"
+                                        title="{part.label}: {part.count}"
+                                        aria-pressed={doctrineCombination === part.key}
+                                        onclick={() => setDoctrineCombination(part.choice === 'only' ? 'only' : 'all', part.choice === 'only' ? part.key : null)}
+                                >{part.count}</button>
+                            {/if}
+                        {/each}
+                    </div>
+                    <ul class="overlap-legend">
+                        {#each parts as part (part.cls)}
+                            <li>
+                                <button type="button"
+                                        class="overlap-legend-item"
+                                        class:seg-active={doctrineCombination === part.key}
+                                        disabled={part.count === 0}
+                                        onclick={() => setDoctrineCombination(part.choice === 'only' ? 'only' : 'all', part.choice === 'only' ? part.key : null)}
+                                >
+                                    <span class="overlap-swatch {part.cls}" aria-hidden="true"></span>
+                                    <span class="overlap-label">{part.label}</span>
+                                    <span class="bar-count">{part.count}</span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if doctrineCombination !== 'any'}
+                        <button type="button" class="link-button" onclick={() => setDoctrineCombination('any')}>Show all {total} passages (either doctrine)</button>
+                    {/if}
+                {/if}
+            </section>
+        {/if}
+
+        {#if s.passageCount === 0}
+            <p class="details-note">No passage is tagged with {activeDoctrines.length === 2 ? 'both' : 'all the'} doctrines. Under “Active filters”, choose “{activeDoctrines.length === 2 ? 'either' : 'at least one'}” to see the passages tagged with at least one of them.</p>
+        {:else}
+            <section class="details-section">
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Verses most quoted</h3>
+                <p class="details-note">Number of these passages quoting the verse</p>
+                <ul class="bar-list">
+                    {#each (summaryExpanded.verses ? s.verses.slice(0, 50) : s.verses.slice(0, SUMMARY_PREVIEW.VERSES)) as item (item.id)}
+                        <li>
+                            <button type="button" class="bar-row" onclick={() => goToNode(item.id)} title="Go to {item.reference}">
+                                <span class="bar-label">{item.reference}</span>
+                                <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / verseMax) * 100)}%"></span></span>
+                                <span class="bar-count">{item.count}</span>
+                            </button>
+                        </li>
+                    {/each}
+                </ul>
+                {#if s.verses.length > SUMMARY_PREVIEW.VERSES}
+                    <button type="button" class="link-button" onclick={() => { summaryExpanded.verses = !summaryExpanded.verses; }}>
+                        {summaryExpanded.verses ? 'Show fewer' : `Show the top ${Math.min(50, s.verses.length)}`}
+                    </button>
+                {/if}
+            </section>
+
+            <section class="details-section">
+                <h3 class="details-key accent-work"><span class="accent-dot" aria-hidden="true"></span>In which works</h3>
+                <p class="details-note">Number of passages</p>
+                <ul class="bar-list">
+                    {#each s.works as item (item.work)}
+                        <li class="bar-row bar-static bar-work" title={item.work}>
+                            <span class="bar-label">{shortWork(item.work)}</span>
+                            <span class="bar-track"><span class="bar-fill" style="width: {Math.max(4, (item.count / workMax) * 100)}%"></span></span>
+                            <span class="bar-count">{item.count}</span>
+                        </li>
+                    {/each}
+                </ul>
+            </section>
+
+            {#if activeDoctrines.length === 1 && s.coDoctrines.length > 0}
+                <section class="details-section">
+                    <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>Often tagged together with</h3>
+                    <p class="details-note">Number of these passages that also carry the doctrine. Click one to see the passages tagged with both.</p>
+                    <ul class="bar-list">
+                        {#each s.coDoctrines.slice(0, SUMMARY_PREVIEW.CO_DOCTRINES) as item (item.doctrine)}
+                            <li>
+                                <button type="button" class="bar-row bar-stacked bar-doctrine" onclick={() => addDoctrine(item.doctrine)} title="Add {item.doctrine}">
+                                    <span class="bar-label">+ {item.doctrine}</span>
+                                    <span class="bar-count">{item.count}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / coMax) * 100)}%"></span></span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                </section>
+            {/if}
+        {/if}
         {/if}
     </div>
 </div>
