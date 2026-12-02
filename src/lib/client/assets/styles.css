@@ -224,3 +224,16 @@ a:hover {
     }
 
 }
+/* Badge shown only on the preview site (see +layout.svelte) */
+.preview-badge {
+    position: fixed;
+    top: var(--small-gap, 0.5rem);
+    right: var(--small-gap, 0.5rem);
+    z-index: 1000;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    background: #C24E33;
+    color: #FFFFFF;
+    font-size: 0.8rem;
+    text-decoration: none;
+}

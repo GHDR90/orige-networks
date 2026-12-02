@@ -6,7 +6,23 @@
 
  let { children } = $props();
 
+ // Set to "true" only by the workflow of the preview repository (orige-networks-preview).
+ // On the official site it is undefined, so nothing below is shown.
+ const isPreview = import.meta.env.VITE_PREVIEW === 'true';
+
 </script>
+
+<svelte:head>
+ {#if isPreview}
+  <meta name="robots" content="noindex, nofollow">
+ {/if}
+</svelte:head>
+
+{#if isPreview}
+ <a class="preview-badge" href="https://ghdr90.github.io/orige-networks/">
+  Preview site · not the official Orige.net
+ </a>
+{/if}
 
 <nav>
  <div class="nav-item">
