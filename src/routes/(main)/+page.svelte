@@ -1,6 +1,6 @@
 <script>
 
-    import { onMount, setContext, untrack } from "svelte";
+    import { onMount, setContext, tick, untrack } from "svelte";
     import { browser } from "$app/environment";
     import { CONTEXT } from "$lib/utils/constants.js";
 
@@ -202,6 +202,21 @@
         const id = graphViewModel.findNodeIDByReference(reference);
         if (id !== null) {
             graphViewState.currentSelection = id;
+            centerOnNode(id);
+        }
+    }
+
+    /**
+     * Moves the camera to a node, after the panels have taken their place
+     * @param {string} id
+     */
+    async function centerOnNode(id) {
+        await tick();
+        if (!sigma) return;
+        sigma.resize();
+        const position = sigma.getNodeDisplayData(id);
+        if (position) {
+            sigma.getCamera().animate({ x: position.x, y: position.y, ratio: 0.35 }, { duration: 400 });
         }
     }
 
@@ -305,6 +320,17 @@
 
             render();
         })
+    });
+
+    // The details panel takes space from the graph: let sigma adapt to the new size
+    $effect(() => {
+        graphViewState.currentSelection === null;
+        tick().then(() => {
+            if (sigma) {
+                sigma.resize();
+                sigma.refresh();
+            }
+        });
     });
 
     // Effect for clicking or unclicking a single node
@@ -639,54 +665,55 @@
             <span class="legend-note">Nodes shown: {visibleNodeCount.toLocaleString('en')} of {graphViewModel.getMetadataForDataset().totalNodes.toLocaleString('en')}</span>
         </div>
 
-        <div
-                id="details-panel"
-                class:hidden={!graphViewState.currentSelection}
+    </section>
+
+    <div
+            id="details-panel"
+            class:hidden={!graphViewState.currentSelection}
+    >
+        {#if graphViewState.currentSelection && selectedNodeDetails}
+        <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
+        <label class="switch-row">
+            <span>Show extra degree of neighbors</span>
+            <input type="checkbox" class="switch" bind:checked={graphViewState.unfadeRelatedNodes}>
+        </label>
+        <Panel
+                header={selectedNodeDetails.data.reference}
+                isCollapsible={false}
         >
-            {#if graphViewState.currentSelection && selectedNodeDetails}
-            <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
-            <label class="switch-row">
-                <span>Show extra degree of neighbors</span>
-                <input type="checkbox" class="switch" bind:checked={graphViewState.unfadeRelatedNodes}>
-            </label>
-            <Panel
-                    header={selectedNodeDetails.data.reference}
-                    isCollapsible={false}
-            >
-                {@render info("Work", selectedNodeDetails.data.work)}
-                {@render info("Reference", selectedNodeDetails.data.reference)}
-                {@render info("ID", graphViewState.currentSelection)}
-                {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
+            {@render info("Work", selectedNodeDetails.data.work)}
+            {@render info("Reference", selectedNodeDetails.data.reference)}
+            {@render info("ID", graphViewState.currentSelection)}
+            {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
 
-                {#if selectedNodeDetails.data.type === "main"}
-                    {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
-                        .sort((a, b) => a.localeCompare(b))
-                        .join(', '))}
-                {:else}
-                    {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
-                        .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
-                        .sort((a, b) => a.localeCompare(b))
-                        .join(', '))}
+            {#if selectedNodeDetails.data.type === "main"}
+                {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
+                    .sort((a, b) => a.localeCompare(b))
+                    .join(', '))}
+            {:else}
+                {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
+                    .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
+                    .sort((a, b) => a.localeCompare(b))
+                    .join(', '))}
 
-                    {#if selectedCoQuotations}
-                        {@render info(
-                            "Most often quoted with (number of shared passages)",
-                            selectedCoQuotations.listed
-                                .map(item => `${item.reference} (${item.count})`)
-                                .join(', ')
-                        )}
-                        {#if selectedCoQuotations.onceOnly > 0}
-                            <p class="details-value italic">
-                                {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
-                            </p>
-                        {/if}
+                {#if selectedCoQuotations}
+                    {@render info(
+                        "Most often quoted with (number of shared passages)",
+                        selectedCoQuotations.listed
+                            .map(item => `${item.reference} (${item.count})`)
+                            .join(', ')
+                    )}
+                    {#if selectedCoQuotations.onceOnly > 0}
+                        <p class="details-value italic">
+                            {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
+                        </p>
                     {/if}
                 {/if}
-
-            </Panel>
             {/if}
-        </div>
-    </section>
+
+        </Panel>
+        {/if}
+    </div>
 </div>
 
 <style>

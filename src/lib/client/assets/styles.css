@@ -559,10 +559,8 @@ button, input {
 /* Details panel (selected node) */
 
 #details-panel {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
+    position: relative;
+    flex-shrink: 0;
     width: var(--details-width);
     background: var(--surface);
     border-left: 1px solid var(--line);
@@ -668,9 +666,11 @@ button, input {
     }
 
     #details-panel {
+        position: absolute;
+        top: 0;
         left: 0;
+        right: 0;
         width: auto;
-        bottom: auto;
         max-height: 50%;
         border-left: none;
         border-bottom: 1px solid var(--line);
