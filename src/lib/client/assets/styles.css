@@ -667,11 +667,12 @@ button, input {
 }
 
 .details-key {
-    font-size: 0.75rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.93rem;
+    font-weight: 500;
+    color: var(--ink);
     margin: 0 0 0.35rem;
 }
 
@@ -728,6 +729,22 @@ button, input {
     border-radius: 4px;
     background: var(--amber);
 }
+
+.bar-stacked {
+    grid-template-columns: 1fr 2rem;
+    grid-template-rows: auto 6px;
+    row-gap: 0.25rem;
+    padding-top: 0.3rem;
+    padding-bottom: 0.4rem;
+}
+
+.bar-stacked .bar-track {
+    grid-column: 1 / -1;
+    height: 6px;
+}
+
+.bar-doctrine .bar-track { background: #EEE8F3; }
+.bar-doctrine .bar-fill { background: var(--plum); }
 
 .bar-count {
     text-align: right;

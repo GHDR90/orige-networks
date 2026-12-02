@@ -159,6 +159,9 @@
     /** Highest co-quotation count, to scale the bars */
     let coQuotationMax = $derived(selectedCoQuotations?.listed[0]?.count ?? 1);
 
+    /** Highest doctrine count, to scale the bars */
+    let doctrineMax = $derived(selectedDoctrineCounts[0]?.count ?? 1);
+
     /**
      * Moves the selection to another node from the details panel.
      * If the node is currently hidden, it is searched for so that it appears.
@@ -798,9 +801,43 @@
             </p>
         </header>
 
+        <section class="details-section">
+            <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>Doctrines</h3>
+            {#if selectedDoctrineCounts.length > 0}
+                {#if !isPassage}
+                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click one to see its network.</p>
+                    <ul class="bar-list">
+                        {#each (detailsExpanded.doctrines ? selectedDoctrineCounts : selectedDoctrineCounts.slice(0, DETAILS_PREVIEW.DOCTRINES)) as item (item.doctrine)}
+                            <li>
+                                <button type="button" class="bar-row bar-stacked bar-doctrine" onclick={() => goToDoctrine(item.doctrine)} title="See the network of {item.doctrine}">
+                                    <span class="bar-label">{item.doctrine}</span>
+                                    <span class="bar-count">{item.count}</span>
+                                    <span class="bar-track"><span class="bar-fill" style="width: {Math.max(3, (item.count / doctrineMax) * 100)}%"></span></span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                {:else}
+                    <p class="details-note">Click one to see its network.</p>
+                    <div class="chip-row">
+                        {#each selectedDoctrineCounts as item (item.doctrine)}
+                            <button type="button" class="chip chip-doctrine chip-small" onclick={() => goToDoctrine(item.doctrine)}>{item.doctrine}</button>
+                        {/each}
+                    </div>
+                {/if}
+                {#if !isPassage && selectedDoctrineCounts.length > DETAILS_PREVIEW.DOCTRINES}
+                    <button type="button" class="link-button" onclick={() => { detailsExpanded.doctrines = !detailsExpanded.doctrines; }}>
+                        {detailsExpanded.doctrines ? 'Show fewer' : `Show all ${selectedDoctrineCounts.length}`}
+                    </button>
+                {/if}
+            {:else}
+                <p class="details-note">None</p>
+            {/if}
+        </section>
+
         {#if !isPassage && selectedCoQuotations}
             <section class="details-section">
-                <h3 class="details-key">Most often quoted with</h3>
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Most often quoted with</h3>
                 {#if selectedCoQuotations.listed.length > 0}
                     <p class="details-note">Number of passages quoting both verses</p>
                     <ul class="bar-list">
@@ -832,7 +869,7 @@
 
         {#if isPassage}
             <section class="details-section">
-                <h3 class="details-key">Biblical verses quoted</h3>
+                <h3 class="details-key accent-reference"><span class="accent-dot" aria-hidden="true"></span>Biblical verses quoted</h3>
                 {#if selectedQuotedVerses.length > 0}
                     <div class="chip-row">
                         {#each (detailsExpanded.quotedVerses ? selectedQuotedVerses : selectedQuotedVerses.slice(0, DETAILS_PREVIEW.QUOTED_VERSES)) as verse (verse.id)}
@@ -850,34 +887,9 @@
             </section>
         {/if}
 
-        <section class="details-section">
-            <h3 class="details-key">Doctrines</h3>
-            {#if selectedDoctrineCounts.length > 0}
-                {#if !isPassage}
-                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click one to see its network.</p>
-                {:else}
-                    <p class="details-note">Click one to see its network.</p>
-                {/if}
-                <div class="chip-row">
-                    {#each (detailsExpanded.doctrines ? selectedDoctrineCounts : selectedDoctrineCounts.slice(0, DETAILS_PREVIEW.DOCTRINES)) as item (item.doctrine)}
-                        <button type="button" class="chip chip-doctrine chip-small" onclick={() => goToDoctrine(item.doctrine)}>
-                            {item.doctrine}{#if !isPassage}<span class="chip-count">{item.count}</span>{/if}
-                        </button>
-                    {/each}
-                </div>
-                {#if selectedDoctrineCounts.length > DETAILS_PREVIEW.DOCTRINES}
-                    <button type="button" class="link-button" onclick={() => { detailsExpanded.doctrines = !detailsExpanded.doctrines; }}>
-                        {detailsExpanded.doctrines ? 'Show fewer' : `+ ${selectedDoctrineCounts.length - DETAILS_PREVIEW.DOCTRINES} more`}
-                    </button>
-                {/if}
-            {:else}
-                <p class="details-note">None</p>
-            {/if}
-        </section>
-
         {#if !isPassage}
             <section class="details-section">
-                <h3 class="details-key">Quoted in</h3>
+                <h3 class="details-key accent-work"><span class="accent-dot" aria-hidden="true"></span>Quoted in</h3>
                 <ul class="work-list">
                     {#each selectedPassagesByWork as group (group.work)}
                         {@const open = detailsExpanded.works.includes(group.work)}
