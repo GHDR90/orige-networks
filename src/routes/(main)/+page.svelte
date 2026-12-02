@@ -69,7 +69,7 @@
     });
 
     /** Below this number of visible nodes, every visible node shows its label */
-    const MAX_NODES_FOR_ALL_LABELS = 150;
+    const MAX_NODES_FOR_ALL_LABELS = 40;
 
     /** Number of visible nodes, including those revealed by "extra degree" despite a search or filter */
     let visibleNodeCount = $derived.by(() => {

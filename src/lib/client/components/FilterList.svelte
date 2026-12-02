@@ -35,7 +35,8 @@
             options[i].isApplied = queryState.filters.some(f => f.type === type && f.value === options[i].key);
             res.push(options[i]);
         }
-        return res;
+        // Selected items first, so they stay visible at the top of the list
+        return [...res.filter(o => o.isApplied), ...res.filter(o => !o.isApplied)];
     });
 
     let queryState = getContext(CONTEXT.QUERY_STATE);

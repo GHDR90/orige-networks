@@ -186,6 +186,7 @@ button, input {
     flex-direction: column;
     gap: 1.25rem;
     overflow-y: auto;
+    overflow-x: hidden;
 }
 
 .sidebar-section {
