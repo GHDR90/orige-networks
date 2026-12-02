@@ -13,10 +13,10 @@
  let isExplorePage = $derived(page.route.id === '/(main)');
 
  const links = [
-  { href: '/', label: 'Explore', routeId: '/(main)' },
-  { href: '/how-to-use', label: 'How to use', routeId: '/how-to-use' },
-  { href: '/glossaries', label: 'Glossaries', routeId: '/glossaries' },
-  { href: '/about', label: 'About', routeId: '/about' }
+  { href: resolve('/'), label: 'Explore', routeId: '/(main)' },
+  { href: resolve('/how-to-use'), label: 'How to use', routeId: '/how-to-use' },
+  { href: resolve('/glossaries'), label: 'Glossaries', routeId: '/glossaries' },
+  { href: resolve('/about'), label: 'About', routeId: '/about' }
  ];
 </script>
 
@@ -43,7 +43,7 @@
  <nav aria-label="Main" class="site-nav">
   {#each links as link}
    <a
-     href={resolve(link.href)}
+     href={link.href}
      aria-current={page.route.id === link.routeId ? 'page' : undefined}
    >{link.label}</a>
   {/each}

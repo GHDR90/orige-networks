@@ -187,7 +187,7 @@
 
     /** Figures for the welcome card */
     const datasetFigures = {
-        passages: facets.works.reduce((sum, f) => sum + f.count, 0),
+        passages: facets.works.reduce((/** @type {number} */ sum, /** @type {{ count: number }} */ f) => sum + f.count, 0),
         works: facets.works.length,
         doctrines: facets.doctrines.length
     };
