@@ -283,6 +283,17 @@ class GraphViewModel {
      * Returns metadata about the full dataset
      * @return {{ totalNodes: number, totalEdges: number }}
      */
+    /**
+     * Finds the node whose reference matches exactly (e.g. "1Cor 1:30" or "Princ. 1.2.8")
+     * @param {string} reference
+     * @return {string|null} - The node ID, or null when there is no such node
+     */
+    findNodeIDByReference(reference) {
+        const target = reference.trim();
+        const found = this.graph.filterNodes((key, attributes) => attributes.data?.reference?.trim() === target);
+        return found.length > 0 ? found[0] : null;
+    }
+
     getMetadataForDataset() {
         return {
             totalNodes: this.graph.nodes().length,

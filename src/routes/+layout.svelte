@@ -1,8 +1,7 @@
 <script>
  import "$lib/client/assets/styles.css"
  import { resolve } from '$app/paths';
- import { setContext } from "svelte";
- import { CONTEXT } from "$lib/utils/constants.js";
+ import { page } from '$app/state';
 
  let { children } = $props();
 
@@ -10,9 +9,21 @@
  // On the official site it is undefined, so nothing below is shown.
  const isPreview = import.meta.env.VITE_PREVIEW === 'true';
 
+ /** The Explore page (the network) fills the window; the other pages are text pages */
+ let isExplorePage = $derived(page.route.id === '/(main)');
+
+ const links = [
+  { href: '/', label: 'Explore', routeId: '/(main)' },
+  { href: '/how-to-use', label: 'How to use', routeId: '/how-to-use' },
+  { href: '/glossaries', label: 'Glossaries', routeId: '/glossaries' },
+  { href: '/about', label: 'About', routeId: '/about' }
+ ];
 </script>
 
 <svelte:head>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
  {#if isPreview}
   <meta name="robots" content="noindex, nofollow">
  {/if}
@@ -24,18 +35,25 @@
  </a>
 {/if}
 
-<nav>
- <div class="nav-item">
-  <a href={resolve("/")}>Orige.net</a>
+<header class="site-header">
+ <div class="site-brand">
+  <a class="site-title" href={resolve('/')}>Orige.net</a>
+  <span class="site-tagline">Biblical quotations and doctrines in Origen of Alexandria</span>
  </div>
-    <div class="nav-item">
-        <a href={resolve("/glossaries")}>Glossaries</a>
-    </div>
-    <div class="nav-item">
-        <a href={resolve("/how-to-use")}>How to use</a>
-    </div>
- <div class="nav-item">
-  <a href={resolve("/about")}>About</a>
- </div>
-</nav>
+ <nav aria-label="Main" class="site-nav">
+  {#each links as link}
+   <a
+     href={resolve(link.href)}
+     aria-current={page.route.id === link.routeId ? 'page' : undefined}
+   >{link.label}</a>
+  {/each}
+ </nav>
+</header>
+
+{#if isExplorePage}
+ {@render children()}
+{:else}
+ <main class="content-page">
   {@render children()}
+ </main>
+{/if}

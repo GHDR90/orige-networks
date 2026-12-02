@@ -10,9 +10,9 @@ class GraphView {
      * @enum {string}
      */
     static COLORS = {
-        PRIMARY: '#76b5c5',
-        SECONDARY: '#eab676',
-        HIGHLIGHT: '#C8553D',
+        PRIMARY: '#2F7F8F',   // passages of Origen (teal)
+        SECONDARY: '#D99A3E', // biblical verses (amber)
+        HIGHLIGHT: '#C24E33', // selection
         FADE: '#D3D3D3',
         DEFAULT: '#21130d'
     }
