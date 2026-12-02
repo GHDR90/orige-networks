@@ -30,13 +30,13 @@ Open the platform and wait for the initial graph to load. By default, you will s
 
 Example:
 
-![Picture 2](https://github.com/user-attachments/assets/ec3d6dab-c47d-40d9-890c-fb317ba601d3)
+![The network when the site opens](images/how-to-use/01-overview.jpg)
 
 Click on a node to view its label (e.g., Princ. 1.1.1 or John 1:1) and metadata (work, doctrine, etc.). Clicking a node reveals its associated metadata in a panel on the right side of the interface. If you are looking at a biblical node (yellow nodes, e.g. Matt 28:19) the box will show the work it is cited, the doctrines related to the biblical quotation and the Origenian passages where it is referred. 
 
 Example:
 
-![Picture3](https://github.com/user-attachments/assets/92bd16df-0fc9-4c27-9483-9a36b307f222)
+![A biblical verse selected (Matt 28:19), with its details on the right](images/how-to-use/02-verse-selected.jpg)
 
 For biblical nodes, the box also lists the biblical quotations **most often quoted together with it** in the same Origenian passages, with the number of passages they share in brackets (e.g., for 1Cor 1:30: John 14:6 (21), Eph 2:14 (10), John 1:1 (9)…). Only quotations shared by at least two passages are listed; the box indicates how many others appear together with it only once. This shows at a glance which verses Origen habitually associates with the selected one.
 
@@ -44,7 +44,7 @@ If you click on a passage from Origen’s works (blue nodes, e.g. Princ. 1.3.8) 
 
 Example:
 
-![Picture 4](https://github.com/user-attachments/assets/faa8370c-ca80-4c67-9270-ecbf2dc9b640)
+![A passage of Origen selected (Princ. 1.3.8), with the verses it quotes](images/how-to-use/03-passage-selected.jpg)
 
 You will also see the related nodes connected through an **edge (a line)**.
 
@@ -62,13 +62,13 @@ Once you type your search one or more nodes will appear. If you click on the nod
 
 Example:
 
-![Figure 5](https://github.com/user-attachments/assets/c12e50b7-4e7b-4d36-b7ff-c5b349b591b6)
+![A search for Hom.Ps. 76.4.1 showing what the result is linked to](images/how-to-use/04-search-links.jpg)
 
 If you click on a single node, the second switch, “**Second-degree links**”, becomes available. If you turn it on you will visualise other nodes that are related to your primary node via its attachments (either biblical references or Origen’s work references). Another possible use of this function regards the visualisation of all biblical passages connected to a specific verse (e.g., those associated with Heb 1:3). First, search the verse using the free-text bar, click on the Heb 1:3 node and turn on “Second-degree links.” The interface will then display all biblical citations linked to that passage, allowing users to explore its broader intertextual network. Only the verses quoted together with it in at least two passages are labelled; the full list, with the number of shared passages, appears in the panel on the right.
 
 Example:
 
-![Figure 7](https://github.com/user-attachments/assets/d84c3341-6e44-4957-81a3-e633833299ab)
+![Heb 1:3 with second-degree links](images/how-to-use/05-second-degree.jpg)
 
 
  **Please note** that the search must perfectly match the text of the reference. You can find abbreviations of Origen’s work and biblical books in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical quotations follow the following quotation style: Abbreviated biblical book + space + chapter + colon + versicule (e.g. Col 1:10); Origen’s work references follow the following: Abbreviated work’s name + full stop + chapter + verses. Chapter and verses are always separated by a full stop (eg. Comm.Jo. 5.7).
@@ -90,7 +90,7 @@ For example, if you select “predestination” and “foreknowledge” and the 
 
 Example:
 
-![Picture 6](https://github.com/user-attachments/assets/565c6080-6fb8-479d-a530-a0723a4f38e7)
+![Predestination and Foreknowledge combined with “all”](images/how-to-use/06-two-doctrines-all.jpg)
 
 When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined – e.g. “Works” with “Doctrines”, or “Doctrines” with “Biblical Works” – though the platform does not permit simultaneous use of the “Works” and “Biblical Works” filters. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
 
