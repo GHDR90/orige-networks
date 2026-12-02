@@ -92,7 +92,7 @@ Example:
 
 ![Predestination and Foreknowledge combined with “both”](images/how-to-use/06-two-doctrines-all.jpg)
 
-When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined – e.g. “Works” with “Doctrines”, or “Doctrines” with “Biblical Works” – though the platform does not permit simultaneous use of the “Works” and “Biblical Works” filters. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
+When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined freely – e.g. “Works” with “Doctrines”, “Doctrines” with “Biblical books”, or “Works” with “Biblical books”. The platform then shows the passages of Origen that match all of them (in the selected works, tagged with the selected doctrines, quoting the selected books) and the verses they quote; when a biblical book is selected, only the verses of that book are shown. The panel on the right summarises the selection: how many passages and verses, which doctrines, books, verses and works occur most often. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
 
 ## 5. Navigating the Network Graph: A Summary
 
