@@ -175,6 +175,21 @@
     }
 
     /**
+     * From the details panel: shows the network of one doctrine
+     * (clears the search and the other doctrine filters, keeps work/book filters)
+     * @param {string} doctrine
+     */
+    function goToDoctrine(doctrine) {
+        queryState.queryString = '';
+        queryState.filters = [
+            ...queryState.filters.filter(f => f.type !== 'doctrine'),
+            { type: 'doctrine', value: doctrine }
+        ];
+        graphViewState.currentSelection = null;
+        sigma?.getCamera().animatedReset({ duration: 250 });
+    }
+
+    /**
      * @param {string} work
      */
     function toggleWork(work) {
@@ -837,13 +852,13 @@
             <h3 class="details-key">Doctrines</h3>
             {#if selectedDoctrineCounts.length > 0}
                 {#if !isPassage}
-                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click to filter.</p>
+                    <p class="details-note">Number of passages quoting this verse that carry the doctrine. Click one to see its network.</p>
                 {:else}
-                    <p class="details-note">Click to filter the network by a doctrine.</p>
+                    <p class="details-note">Click one to see its network.</p>
                 {/if}
                 <div class="chip-row">
                     {#each (detailsExpanded.doctrines ? selectedDoctrineCounts : selectedDoctrineCounts.slice(0, DETAILS_PREVIEW.DOCTRINES)) as item (item.doctrine)}
-                        <button type="button" class="chip chip-doctrine chip-small" onclick={() => tryDoctrine(item.doctrine)}>
+                        <button type="button" class="chip chip-doctrine chip-small" onclick={() => goToDoctrine(item.doctrine)}>
                             {item.doctrine}{#if !isPassage}<span class="chip-count">{item.count}</span>{/if}
                         </button>
                     {/each}
