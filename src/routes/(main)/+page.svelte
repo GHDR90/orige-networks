@@ -181,6 +181,8 @@
      */
     function goToDoctrine(doctrine) {
         queryState.queryString = '';
+        // Only the doctrine's own passages and verses, as when starting from a doctrine
+        graphViewState.showHiddenNeighbors = false;
         queryState.filters = [
             ...queryState.filters.filter(f => f.type !== 'doctrine'),
             { type: 'doctrine', value: doctrine }
