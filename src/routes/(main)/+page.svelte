@@ -292,6 +292,13 @@
             }
             camera.on('updated', updateLabelSize);
             updateLabelSize();
+
+            // Preview site only: a handle used to prepare the screenshots of the guide.
+            // Not present on the official site.
+            if (import.meta.env.VITE_PREVIEW === 'true') {
+                // @ts-ignore
+                window.__origenetPreview = { sigma, graph: graphViewModel.graph, queryState, graphViewState, tryReference, tryDoctrine };
+            }
         }
     })
 
