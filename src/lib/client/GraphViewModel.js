@@ -42,9 +42,10 @@ class GraphViewModel {
      * @param {string} query - A query string
      * @param {Filter[]} filters - A list of applied filters
      * @param {{ work: string, doctrine: string, reference: string }} filterModes
+     * @param {string|null} doctrineOnly - With two doctrines: show only the passages tagged with this one and not the other
      * @return {{ resultSet: Set<string> }}
      */
-    search(query, filters, filterModes) {
+    search(query, filters, filterModes, doctrineOnly = null) {
         let trimmedQueryStr = query.trim();
 
         let results = new Set(this.graph.nodes());
@@ -58,7 +59,7 @@ class GraphViewModel {
 
         if (filters.length > 0) {
             let filterResults = new Set(this.graph.filterNodes((key, attributes) => {
-                return this.#nodeMatchesFilterList(key, filters, filterModes);
+                return this.#nodeMatchesFilterList(key, filters, filterModes, doctrineOnly);
             }));
             results = results.intersection(filterResults);
         }
@@ -94,7 +95,7 @@ class GraphViewModel {
      * @param {{ work: string, doctrine: string, reference: string }} filterModes
      * @return {boolean}
      */
-    #nodeMatchesFilterList(nodeID, filters, filterModes) {
+    #nodeMatchesFilterList(nodeID, filters, filterModes, doctrineOnly = null) {
         let data = this.graph.getNodeAttribute(nodeID, 'data');
 
         let match = true;
@@ -111,18 +112,16 @@ class GraphViewModel {
 
         const doctrineFilters = filters.filter(f => f.type === 'doctrine');
         if (doctrineFilters.length > 0) {
-            const mode = filterModes.doctrine;
-            if (mode !== 'any' && data.type !== 'main') {
-                // A biblical verse matches "all" only if one single passage quoting it
-                // carries all the doctrines (not different passages, one doctrine each)
-                match = match && this.graph.someNeighbor(nodeID, (passageID) => {
-                    const own = this.#getDoctrinesFromNodeID(passageID);
-                    return doctrineFilters.every(f => own.includes(f.value));
-                });
-            } else if (mode === 'any') {
-                match = match && this.#nodeMatchesAnyFilterInList(nodeID, data, doctrineFilters);
+            const doctrines = doctrineFilters.map(f => f.value);
+            const mode = filterModes.doctrine === 'all' ? 'all' : 'any';
+            const only = doctrineOnly && doctrines.includes(doctrineOnly) ? doctrineOnly : null;
+            if (data.type === 'main') {
+                match = match && this.#passageMatchesDoctrines(nodeID, doctrines, mode, only);
             } else {
-                match = match && this.#nodeMatchesAllFiltersInList(nodeID, data, doctrineFilters);
+                // A biblical verse matches if at least one passage quoting it matches
+                // (for "all": one single passage must carry all the doctrines)
+                match = match && this.graph.someNeighbor(nodeID,
+                    (passageID) => this.#passageMatchesDoctrines(passageID, doctrines, mode, only));
             }
         }
 
@@ -354,11 +353,52 @@ class GraphViewModel {
     }
 
     /**
+     * Whether a passage of Origen is tagged with the doctrines
+     * @param {string} passageID
+     * @param {string[]} doctrines
+     * @param {'any'|'all'} mode
+     * @param {string|null} only - If set: tagged with this doctrine and with none of the others
+     * @return {boolean}
+     */
+    #passageMatchesDoctrines(passageID, doctrines, mode, only = null) {
+        const own = this.#getDoctrinesFromNodeID(passageID);
+        if (only) {
+            return own.includes(only) && doctrines.every(d => d === only || !own.includes(d));
+        }
+        return mode === 'all'
+            ? doctrines.every(d => own.includes(d))
+            : doctrines.some(d => own.includes(d));
+    }
+
+    /**
+     * Overlap of two doctrines: passages tagged with only the first, both, only the second
+     * @param {string} first
+     * @param {string} second
+     * @param {string[]} works - Selected works of Origen (empty = all works)
+     * @return {{ onlyFirst: number, both: number, onlySecond: number }}
+     */
+    getDoctrineOverlap(first, second, works = []) {
+        const result = { onlyFirst: 0, both: 0, onlySecond: 0 };
+        this.graph.forEachNode((id, attributes) => {
+            if (attributes.data.type !== 'main') return;
+            if (works.length > 0 && !works.includes(attributes.data.work)) return;
+            const own = this.#getDoctrinesFromNodeID(id);
+            const a = own.includes(first);
+            const b = own.includes(second);
+            if (a && b) result.both++;
+            else if (a) result.onlyFirst++;
+            else if (b) result.onlySecond++;
+        });
+        return result;
+    }
+
+    /**
      * Summary of the passages of Origen tagged with the selected doctrines.
      * Book filters are ignored here: they select verses, not passages.
      * @param {string[]} doctrines - Selected doctrines (at least one)
      * @param {'any'|'all'} mode - Passages tagged with any / all of the doctrines
      * @param {string[]} works - Selected works of Origen (empty = all works)
+     * @param {string|null} only - Passages tagged with this doctrine and none of the others
      * @return {{
      *   passageCount: number,
      *   verseCount: number,
@@ -367,14 +407,11 @@ class GraphViewModel {
      *   coDoctrines: { doctrine: string, count: number }[]
      * }}
      */
-    getDoctrineSummary(doctrines, mode, works = []) {
+    getDoctrineSummary(doctrines, mode, works = [], only = null) {
         const passages = this.graph.filterNodes((id, attributes) => {
             if (attributes.data.type !== 'main') return false;
             if (works.length > 0 && !works.includes(attributes.data.work)) return false;
-            const own = this.#getDoctrinesFromNodeID(id);
-            return mode === 'all'
-                ? doctrines.every(d => own.includes(d))
-                : doctrines.some(d => own.includes(d));
+            return this.#passageMatchesDoctrines(id, doctrines, mode, only);
         });
 
         /** @type {Map<string, number>} */

@@ -709,8 +709,80 @@ button, input {
     color: var(--muted);
 }
 
-.combine-row .mode-option:has(input:checked) {
+.combine-row .mode-option {
+    border: none;
+    background: none;
+    font: inherit;
+}
+
+.combine-row .mode-option[aria-pressed="true"] {
     background: var(--plum);
+    color: #FFFFFF;
+}
+
+/* Overlap of two doctrines */
+
+.overlap-bar {
+    display: flex;
+    gap: 2px;
+    height: 30px;
+    margin-bottom: 0.6rem;
+}
+
+.overlap-seg {
+    flex-basis: 0;
+    min-width: 30px;
+    border: none;
+    border-radius: 4px;
+    font: inherit;
+    font-size: 0.75rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    outline-offset: 2px;
+}
+
+.seg-first { background: #D9CCE4; color: #4A3560; }
+.seg-both { background: var(--plum); color: #FFFFFF; }
+.seg-second { background: #EFE9F4; color: #4A3560; border: 1px solid #D9CCE4; }
+
+.overlap-seg.seg-active,
+.overlap-legend-item.seg-active {
+    outline: 2px solid var(--ink);
+}
+
+.overlap-legend {
+    list-style: none;
+    margin: 0 0 0.4rem;
+    padding: 0;
+}
+
+.overlap-legend-item {
+    display: grid;
+    grid-template-columns: 12px 1fr 2.5rem;
+    align-items: center;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 30px;
+    padding: 0 0.3rem;
+    border: none;
+    border-radius: 6px;
+    background: none;
+    color: var(--ink);
+    font: inherit;
+    font-size: 0.84rem;
+    text-align: left;
+    cursor: pointer;
+}
+
+.overlap-legend-item:hover:not(:disabled) { background: var(--chip); }
+.overlap-legend-item:disabled { opacity: 0.5; cursor: default; }
+.overlap-legend-item.seg-active { outline-offset: -2px; }
+
+.overlap-swatch {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
 }
 
 .details-title {

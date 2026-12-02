@@ -29,6 +29,7 @@
      * @prop {string} queryString
      * @prop {Filter[]} filters
      * @prop {{ work: string, doctrine: string, reference: string }} filterModes
+     * @prop {string|null} doctrineOnly - With two doctrines: only the passages tagged with this one and not the other
      */
 
     /**
@@ -41,7 +42,8 @@
             work: 'any',
             doctrine: 'any',
             reference: 'any'
-        }
+        },
+        doctrineOnly: null
     });
 
     /**
@@ -214,6 +216,12 @@
         activeDoctrines.join('|');
         queryState.filterModes.doctrine;
         doctrineSummaryDismissed = false;
+        // A different set of doctrines: back to the normal combination
+        untrack(() => {
+            if (queryState.doctrineOnly && (activeDoctrines.length !== 2 || !activeDoctrines.includes(queryState.doctrineOnly))) {
+                queryState.doctrineOnly = null;
+            }
+        });
     });
 
     /** Whether the right panel shows the summary of the selected doctrines */
@@ -230,8 +238,46 @@
             : graphViewModel.getDoctrineSummary(
                 activeDoctrines,
                 queryState.filterModes.doctrine === 'all' ? 'all' : 'any',
+                queryState.filters.filter(f => f.type === 'work').map(f => f.value),
+                doctrineOnlyActive
+            )
+    );
+
+    /** "Only one of the two doctrines" is in use (two doctrines selected) */
+    let doctrineOnlyActive = $derived(
+        activeDoctrines.length === 2 && queryState.doctrineOnly && activeDoctrines.includes(queryState.doctrineOnly)
+            ? queryState.doctrineOnly
+            : null
+    );
+
+    /** With exactly two doctrines: how their passages overlap */
+    let doctrineOverlap = $derived(
+        activeDoctrines.length !== 2 || queryState.queryString.trim() !== ''
+            ? null
+            : graphViewModel.getDoctrineOverlap(
+                activeDoctrines[0],
+                activeDoctrines[1],
                 queryState.filters.filter(f => f.type === 'work').map(f => f.value)
             )
+    );
+
+    /**
+     * How to combine the selected doctrines
+     * @param {'any'|'all'|'only'} choice
+     * @param {string|null} doctrine - For 'only'
+     */
+    function setDoctrineCombination(choice, doctrine = null) {
+        if (choice === 'only') {
+            queryState.doctrineOnly = doctrine;
+        } else {
+            queryState.doctrineOnly = null;
+            queryState.filterModes.doctrine = choice;
+        }
+    }
+
+    /** Current combination of two doctrines: 'any', 'all', or the doctrine shown alone */
+    let doctrineCombination = $derived(
+        doctrineOnlyActive ?? (queryState.filterModes.doctrine === 'all' ? 'all' : 'any')
     );
 
     /** Whether the right panel is open (node details or doctrine summary) */
@@ -250,6 +296,7 @@
             queryState.filters = [...queryState.filters, { type: 'doctrine', value: doctrine }];
         }
         queryState.filterModes.doctrine = 'all';
+        queryState.doctrineOnly = null;
     }
 
     /**
@@ -462,6 +509,7 @@
         queryState.filterModes.work;
         queryState.filterModes.doctrine;
         queryState.filterModes.reference;
+        queryState.doctrineOnly;
         graphViewState.showHiddenNeighbors;
 
         untrack(() => {
@@ -557,8 +605,8 @@
      */
     function applySearch() {
 
-        let { queryString, filters, filterModes } = $state.snapshot(queryState);
-        let results = graphViewModel.search(queryString, filters, filterModes)
+        let { queryString, filters, filterModes, doctrineOnly } = $state.snapshot(queryState);
+        let results = graphViewModel.search(queryString, filters, filterModes, activeDoctrines.length === 2 ? doctrineOnly : null)
 
         if (graphViewState.currentSelection && !results.resultSet.has(graphViewState.currentSelection)) {
             graphViewState.currentSelection = null;
@@ -729,20 +777,19 @@
                 </div>
                 {#if activeDoctrines.length > 1}
                     {@const two = activeDoctrines.length === 2}
-                    <div class="combine-row" role="radiogroup" aria-label="How to combine the selected doctrines">
+                    <div class="combine-row">
                         <span>Passages tagged with</span>
-                        <span class="mode-toggle accent-doctrine">
-                            <label class="mode-option">
-                                <input type="radio" name="doctrine-mode" value="any" bind:group={queryState.filterModes.doctrine}>
-                                <span>{two ? 'either' : 'at least one'}</span>
-                            </label>
-                            <label class="mode-option">
-                                <input type="radio" name="doctrine-mode" value="all" bind:group={queryState.filterModes.doctrine}>
-                                <span>{two ? 'both' : 'all'}</span>
-                            </label>
+                        <span class="mode-toggle accent-doctrine" role="group" aria-label="How to combine the selected doctrines">
+                            <button type="button" class="mode-option" aria-pressed={doctrineCombination === 'any'} onclick={() => setDoctrineCombination('any')}>{two ? 'either' : 'at least one'}</button>
+                            <button type="button" class="mode-option" aria-pressed={doctrineCombination === 'all'} onclick={() => setDoctrineCombination('all')}>{two ? 'both' : 'all'}</button>
                         </span>
                         <span>of these doctrines</span>
                     </div>
+                    {#if doctrineOnlyActive}
+                        <p class="switch-hint">
+                            Now showing only <strong>{doctrineOnlyActive}</strong>, without {activeDoctrines.find(d => d !== doctrineOnlyActive)}.
+                        </p>
+                    {/if}
                 {/if}
             </div>
         {/if}
@@ -1020,12 +1067,16 @@
                 {#if activeDoctrines.length === 1}
                     Doctrine
                 {:else}
-                    {activeDoctrines.length} doctrines · tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all') : (activeDoctrines.length === 2 ? 'either' : 'at least one')}
+                    {#if doctrineOnlyActive}
+                        2 doctrines · only one of them
+                    {:else}
+                        {activeDoctrines.length} doctrines · tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all') : (activeDoctrines.length === 2 ? 'either' : 'at least one')}
+                    {/if}
                 {/if}
             </p>
             <h2 class="details-title">{activeDoctrines.join(' + ')}</h2>
             <p class="details-subtitle">
-                {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : (activeDoctrines.length === 2 ? 'either' : 'at least one of them')}{/if}
+                {s.passageCount} {s.passageCount === 1 ? 'passage' : 'passages'}{#if doctrineOnlyActive}{' '}tagged with {doctrineOnlyActive} but not {activeDoctrines.find(d => d !== doctrineOnlyActive)}{:else if activeDoctrines.length > 1}{' '}tagged with {queryState.filterModes.doctrine === 'all' ? (activeDoctrines.length === 2 ? 'both' : 'all of them') : (activeDoctrines.length === 2 ? 'either' : 'at least one of them')}{/if}
                 · {s.verseCount} {s.verseCount === 1 ? 'verse' : 'verses'} quoted
                 · {s.works.length} {s.works.length === 1 ? 'work' : 'works'}
             </p>
@@ -1033,6 +1084,55 @@
                 <p class="details-note">Only in the selected works of Origen.</p>
             {/if}
         </header>
+
+        {#if doctrineOverlap}
+            {@const o = doctrineOverlap}
+            {@const total = o.onlyFirst + o.both + o.onlySecond}
+            {@const parts = [
+                { key: activeDoctrines[0], label: `Only ${activeDoctrines[0]}`, count: o.onlyFirst, cls: 'seg-first', choice: 'only' },
+                { key: 'all', label: 'Both', count: o.both, cls: 'seg-both', choice: 'all' },
+                { key: activeDoctrines[1], label: `Only ${activeDoctrines[1]}`, count: o.onlySecond, cls: 'seg-second', choice: 'only' }
+            ]}
+            <section class="details-section">
+                <h3 class="details-key accent-doctrine"><span class="accent-dot" aria-hidden="true"></span>How the two doctrines overlap</h3>
+                <p class="details-note">Passages tagged with each. Click a part to show only those passages.</p>
+                {#if total > 0}
+                    <div class="overlap-bar" role="group" aria-label="Overlap of the two doctrines">
+                        {#each parts as part (part.cls)}
+                            {#if part.count > 0}
+                                <button type="button"
+                                        class="overlap-seg {part.cls}"
+                                        class:seg-active={doctrineCombination === part.key}
+                                        style="flex-grow: {part.count}"
+                                        title="{part.label}: {part.count}"
+                                        aria-pressed={doctrineCombination === part.key}
+                                        onclick={() => setDoctrineCombination(part.choice === 'only' ? 'only' : 'all', part.choice === 'only' ? part.key : null)}
+                                >{part.count}</button>
+                            {/if}
+                        {/each}
+                    </div>
+                    <ul class="overlap-legend">
+                        {#each parts as part (part.cls)}
+                            <li>
+                                <button type="button"
+                                        class="overlap-legend-item"
+                                        class:seg-active={doctrineCombination === part.key}
+                                        disabled={part.count === 0}
+                                        onclick={() => setDoctrineCombination(part.choice === 'only' ? 'only' : 'all', part.choice === 'only' ? part.key : null)}
+                                >
+                                    <span class="overlap-swatch {part.cls}" aria-hidden="true"></span>
+                                    <span class="overlap-label">{part.label}</span>
+                                    <span class="bar-count">{part.count}</span>
+                                </button>
+                            </li>
+                        {/each}
+                    </ul>
+                    {#if doctrineCombination !== 'any'}
+                        <button type="button" class="link-button" onclick={() => setDoctrineCombination('any')}>Show all {total} passages (either doctrine)</button>
+                    {/if}
+                {/if}
+            </section>
+        {/if}
 
         {#if s.passageCount === 0}
             <p class="details-note">No passage is tagged with {activeDoctrines.length === 2 ? 'both' : 'all the'} doctrines. Under “Active filters”, choose “{activeDoctrines.length === 2 ? 'either' : 'at least one'}” to see the passages tagged with at least one of them.</p>
