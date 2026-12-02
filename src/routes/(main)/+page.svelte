@@ -1,6 +1,6 @@
 <script>
 
-    import { onMount, setContext, untrack } from "svelte";
+    import { onMount, setContext, tick, untrack } from "svelte";
     import { browser } from "$app/environment";
     import { CONTEXT } from "$lib/utils/constants.js";
 
@@ -69,7 +69,7 @@
     });
 
     /** Below this number of visible nodes, every visible node shows its label */
-    const MAX_NODES_FOR_ALL_LABELS = 150;
+    const MAX_NODES_FOR_ALL_LABELS = 40;
 
     /** Number of visible nodes, including those revealed by "extra degree" despite a search or filter */
     let visibleNodeCount = $derived.by(() => {
@@ -176,34 +176,65 @@
     /** @type {HTMLDivElement} */
     let container;
 
-    // Keeps the details panel above the search/filter panel, so the two never overlap.
-    // The details panel scrolls when its content is taller than the free space.
-    let windowWidth = $state(0);
-    let windowHeight = $state(0);
-    let searchPanelHeight = $state(0);
-    let detailsTop = $state(0);
-
-    /** @type {HTMLDivElement|undefined} */
-    let detailsPanel = $state();
-
-    $effect(() => {
-        // Re-measure when the selection, the visible checkboxes or the window change
-        graphViewState.currentSelection;
-        graphViewState.hiddenNodes.size;
-        windowHeight;
-        windowWidth;
-
-        if (detailsPanel) {
-            detailsTop = detailsPanel.getBoundingClientRect().top;
-        }
-    });
-
-    /** Max height in px for the details panel on wider screens; null on small screens (CSS handles them) */
-    let detailsMaxHeight = $derived(
-        windowWidth > 486
-            ? Math.max(160, windowHeight - detailsTop - searchPanelHeight - 32)
-            : null
+    /** The welcome card is shown on an untouched view, until the user closes it */
+    let welcomeDismissed = $state(false);
+    let showWelcome = $derived(
+        !welcomeDismissed
+        && queryState.queryString === ''
+        && queryState.filters.length === 0
+        && graphViewState.currentSelection === null
     );
+
+    /** Figures for the welcome card */
+    const datasetFigures = {
+        passages: facets.works.reduce((/** @type {number} */ sum, /** @type {{ count: number }} */ f) => sum + f.count, 0),
+        works: facets.works.length,
+        doctrines: facets.doctrines.length
+    };
+
+    /**
+     * Starting point: searches a verse or passage, selects it and shows the nodes linked to it
+     * @param {string} reference
+     */
+    function tryReference(reference) {
+        queryState.queryString = reference;
+        graphViewState.showHiddenNeighbors = true;
+        const id = graphViewModel.findNodeIDByReference(reference);
+        if (id !== null) {
+            graphViewState.currentSelection = id;
+            centerOnNode(id);
+        }
+    }
+
+    /**
+     * Moves the camera to a node, after the panels have taken their place
+     * @param {string} id
+     */
+    async function centerOnNode(id) {
+        await tick();
+        if (!sigma) return;
+        sigma.resize();
+        // The camera works in "framed graph" coordinates: convert the node's graph position
+        const attributes = graphViewModel.graph.getNodeAttributes(id);
+        if (typeof attributes.x !== 'number' || typeof attributes.y !== 'number') return;
+        const framed = sigma.viewportToFramedGraph(sigma.graphToViewport({ x: attributes.x, y: attributes.y }));
+        sigma.getCamera().animate({ x: framed.x, y: framed.y, ratio: 0.35 }, { duration: 400 });
+    }
+
+    /**
+     * Starting point: filters the network by one doctrine
+     * @param {string} doctrine
+     */
+    function tryDoctrine(doctrine) {
+        if (!queryState.filters.some(f => f.type === 'doctrine' && f.value === doctrine)) {
+            queryState.filters.push({ type: 'doctrine', value: doctrine });
+        }
+    }
+
+    /** Zoom controls */
+    function zoomIn() { sigma?.getCamera().animatedZoom({ duration: 250 }); }
+    function zoomOut() { sigma?.getCamera().animatedUnzoom({ duration: 250 }); }
+    function zoomReset() { sigma?.getCamera().animatedReset({ duration: 250 }); }
 
     /** @type {import('sigma').Sigma} */
     let sigma;
@@ -217,7 +248,12 @@
             let { Sigma } = await import("sigma");
 
             // Instantiate sigma.js and render the graphModel
-            sigma = new Sigma(graphViewModel.graph, container, { zIndex: true, allowInvalidContainer: true });
+            sigma = new Sigma(graphViewModel.graph, container, {
+                zIndex: true,
+                allowInvalidContainer: true,
+                labelFont: 'Inter, "Helvetica Neue", sans-serif',
+                labelColor: { color: '#1F1B16' }
+            });
 
             // Creates and inserts a new layer between graph
 
@@ -256,8 +292,28 @@
             }
             camera.on('updated', updateLabelSize);
             updateLabelSize();
+
+            // Preview site only: a handle used to prepare the screenshots of the guide.
+            // Not present on the official site.
+            if (import.meta.env.VITE_PREVIEW === 'true') {
+                // @ts-ignore
+                window.__origenetPreview = { sigma, graph: graphViewModel.graph, queryState, graphViewState, tryReference, tryDoctrine };
+            }
         }
     })
+
+    // A new free-text search shows by default what the results are linked to
+    // (the user can switch it off; filters alone do not switch it on)
+    let previousQuery = '';
+    $effect(() => {
+        const query = queryState.queryString.trim();
+        untrack(() => {
+            if (query !== '' && previousQuery === '') {
+                graphViewState.showHiddenNeighbors = true;
+            }
+            previousQuery = query;
+        });
+    });
 
     // Effect for text and filter queries
     $effect(() => {
@@ -285,6 +341,17 @@
 
             render();
         })
+    });
+
+    // The details panel takes space from the graph: let sigma adapt to the new size
+    $effect(() => {
+        graphViewState.currentSelection === null;
+        tick().then(() => {
+            if (sigma) {
+                sigma.resize();
+                sigma.refresh();
+            }
+        });
     });
 
     // Effect for clicking or unclicking a single node
@@ -504,143 +571,191 @@
     </div>
 {/snippet}
 
-<div id="sigma-container" bind:this={container}></div>
+<div class="explore">
 
-<div id="expand-graph-container">
-    {#if graphViewState.hiddenNodes.size > 0}
-        <div>
-            <input type="checkbox" id="show-hidden-neighbors" bind:checked={graphViewState.showHiddenNeighbors}>
-            <label for="show-hidden-neighbors">Show hidden neighbors</label>
+    <aside class="explore-sidebar" aria-label="Search and filters">
+        <div class="sidebar-section">
+            <label class="eyebrow" for="search-input">Search</label>
+            <div class="search-field">
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"></circle><line x1="16.5" y1="16.5" x2="21" y2="21"></line></svg>
+                <input id="search-input" type="text" bind:value={queryState.queryString} placeholder="A verse (John 1:1) or a passage (Princ. 1.2.8)">
+            </div>
         </div>
-    {/if}
-    {#if graphViewState.currentSelection}
-        <div>
-            <input type="checkbox" id="show-additional-neighbors" bind:checked={graphViewState.unfadeRelatedNodes}/>
-            <label for="show-additional-neighbors">Show extra degree of neighbors</label>
+
+        <div class="sidebar-section">
+            <span class="eyebrow">Show</span>
+            <label class="switch-row" class:switch-disabled={graphViewState.hiddenNodes.size === 0}>
+                <span class="switch-text">
+                    <span>What the results are linked to</span>
+                    <span class="switch-hint">The passages that quote a verse found, or the verses quoted in a passage found</span>
+                </span>
+                <input type="checkbox" class="switch" disabled={graphViewState.hiddenNodes.size === 0} bind:checked={graphViewState.showHiddenNeighbors}>
+            </label>
+            <label class="switch-row" class:switch-disabled={!graphViewState.currentSelection}>
+                <span class="switch-text">
+                    <span>Second-degree links</span>
+                    <span class="switch-hint">
+                        {graphViewState.currentSelection
+                            ? 'For the selected dot: e.g. the verses quoted together with a verse'
+                            : 'Click a dot first'}
+                    </span>
+                </span>
+                <input type="checkbox" class="switch" disabled={!graphViewState.currentSelection} bind:checked={graphViewState.unfadeRelatedNodes}>
+            </label>
         </div>
-    {/if}
-</div>
 
-<svelte:window bind:innerWidth={windowWidth} bind:innerHeight={windowHeight} />
+        <div class="sidebar-section">
+            <span class="eyebrow">Filter by</span>
 
-<div
-        id="details-panel"
-        class:hidden={!graphViewState.currentSelection}
-        class="bordered"
-        bind:this={detailsPanel}
-        style:max-height={detailsMaxHeight === null ? null : `${detailsMaxHeight}px`}
->
-    {#if graphViewState.currentSelection && selectedNodeDetails}
-    <Panel
-            header={selectedNodeDetails.data.reference}
-            isCollapsible={false}
-    >
-        {@render info("Work", selectedNodeDetails.data.work)}
-        {@render info("Reference", selectedNodeDetails.data.reference)}
-        {@render info("ID", graphViewState.currentSelection)}
-        {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
+            <Panel
+                    header={generatePanelHeaderWithFilterCount("Works of Origen", "work")}
+                    accent="work"
+                    count={facets.works.length}
+                    isFilterPanel={true}
+                    filterOptions={{
+                        filterType: "work",
+                        filterModes: ['any']
+                    }}
+            >
+                <FilterList
+                        facetOptions={facets.works}
+                        type="work"
+                />
+            </Panel>
 
-        {#if selectedNodeDetails.data.type === "main"}
-            {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
-                .sort((a, b) => a.localeCompare(b))
-                .join(', '))}
-        {:else}
-            {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
-                .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
-                .sort((a, b) => a.localeCompare(b))
-                .join(', '))}
+            <Panel
+                    header={generatePanelHeaderWithFilterCount("Doctrines", "doctrine")}
+                    accent="doctrine"
+                    count={facets.doctrines.length}
+                    isFilterPanel={true}
+                    filterOptions={{
+                        filterType: "doctrine",
+                        filterModes: ['any', 'all']
+                    }}
+            >
+                <FilterList
+                        facetOptions={facets.doctrines}
+                        type="doctrine"
+                />
+            </Panel>
 
-            {#if selectedCoQuotations}
-                {@render info(
-                    "Most often quoted with (number of shared passages)",
-                    selectedCoQuotations.listed
-                        .map(item => `${item.reference} (${item.count})`)
-                        .join(', ')
-                )}
-                {#if selectedCoQuotations.onceOnly > 0}
-                    <p class="details-value italic">
-                        {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
-                    </p>
-                {/if}
+            <Panel
+                    header={generatePanelHeaderWithFilterCount("Biblical books", "reference")}
+                    accent="reference"
+                    count={facets.quotedReferences.length}
+                    isFilterPanel={true}
+                    filterOptions={{
+                        filterType: "reference",
+                        filterModes: ['any']
+                    }}
+            >
+                <FilterList
+                        facetOptions={facets.quotedReferences}
+                        type="reference"
+                />
+            </Panel>
+
+            {#if queryState.queryString !== '' || queryState.filters.length > 0}
+                <button type="button" class="link-button" onclick={clearQueryState}>Clear search and filters</button>
             {/if}
+        </div>
+
+        <p class="sidebar-credit">
+            Site developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University
+        </p>
+    </aside>
+
+    <section class="graph-area" aria-label="Network of passages and biblical verses">
+        <div id="sigma-container" bind:this={container}></div>
+
+        {#if showWelcome}
+            <div class="welcome-card">
+                <button type="button" class="close-button" aria-label="Close the introduction" onclick={() => { welcomeDismissed = true; }}>×</button>
+                <h1>Explore how Origen thinks with Scripture</h1>
+                <p>
+                    Each dot is a passage of Origen or a biblical verse he quotes.
+                    Search a verse or a passage, or filter by doctrine, to see the clusters of Scripture behind his theology.
+                </p>
+                <span class="welcome-try">Start from an example:</span>
+                <div class="chip-row">
+                    <button type="button" class="chip chip-verse" onclick={() => tryReference('2Tim 3:16')}>2Tim 3:16</button>
+                    <button type="button" class="chip chip-passage" onclick={() => tryReference('Princ. 4.2.4')}>Princ. 4.2.4</button>
+                    <button type="button" class="chip" onclick={() => tryDoctrine('Angel of the Nations')}>Doctrine: Angel of the Nations</button>
+                </div>
+                <span class="welcome-figures">
+                    {datasetFigures.passages.toLocaleString('en')} passages · {datasetFigures.works} works · {datasetFigures.doctrines} doctrines
+                </span>
+            </div>
         {/if}
 
-    </Panel>
-    {/if}
-</div>
+        <div class="zoom-controls">
+            <button type="button" aria-label="Zoom in" onclick={zoomIn}>+</button>
+            <button type="button" aria-label="Zoom out" onclick={zoomOut}>−</button>
+            <button type="button" aria-label="Fit the network to the screen" onclick={zoomReset}>
+                <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><polyline points="4 9 4 4 9 4"></polyline><polyline points="20 9 20 4 15 4"></polyline><polyline points="4 15 4 20 9 20"></polyline><polyline points="20 15 20 20 15 20"></polyline></svg>
+            </button>
+        </div>
 
-<div id="search-filter-panel-container" class="bordered" bind:clientHeight={searchPanelHeight}>
-    <Panel header="Search" isCollapsible={false}>
-        <input class="fill" type="text" bind:value={queryState.queryString} placeholder="Search by work or biblical reference...">
-    </Panel>
+        <div class="legend">
+            <span class="eyebrow">Legend</span>
+            <span class="legend-row"><span class="legend-dot dot-passage"></span>Passage of Origen</span>
+            <span class="legend-row"><span class="legend-dot dot-verse"></span>Biblical verse</span>
+            <span class="legend-row"><span class="legend-dot dot-selected"></span>Selected</span>
+            <span class="legend-note">Larger dot = quoted more often</span>
+            <span class="legend-note">Nodes shown: {visibleNodeCount.toLocaleString('en')} of {graphViewModel.getMetadataForDataset().totalNodes.toLocaleString('en')}</span>
+        </div>
 
-    <hr />
+    </section>
 
-    <Panel
-            header={generatePanelHeaderWithFilterCount("Works", "work")}
-            isFilterPanel={true}
-            filterOptions={{
-                filterType: "work",
-                filterModes: ['any']
-            }}
+    <div
+            id="details-panel"
+            class:hidden={!graphViewState.currentSelection}
     >
-        <FilterList
-                facetOptions={facets.works}
-                type="work"
-        />
-    </Panel>
+        {#if graphViewState.currentSelection && selectedNodeDetails}
+        <button type="button" class="close-button" aria-label="Close details" onclick={() => { graphViewState.currentSelection = null; }}>×</button>
+        <Panel
+                header={selectedNodeDetails.data.reference}
+                isCollapsible={false}
+        >
+            {@render info("Work", selectedNodeDetails.data.work)}
+            {@render info("Reference", selectedNodeDetails.data.reference)}
+            {@render info("ID", graphViewState.currentSelection)}
+            {@render info("Doctrines", selectedNodeDetails.doctrines.join(', '))}
 
-    <hr />
+            {#if selectedNodeDetails.data.type === "main"}
+                {@render info("Biblical quotations", Array.from(selectedNodeDetails.neighbors)
+                    .sort((a, b) => a.localeCompare(b))
+                    .join(', '))}
+            {:else}
+                {@render info("Referencing passages", Array.from(selectedNodeDetails.neighbors)
+                    .map(nodeID => graphViewModel.getWorkFromNodeID(nodeID))
+                    .sort((a, b) => a.localeCompare(b))
+                    .join(', '))}
 
-    <Panel
-            header={generatePanelHeaderWithFilterCount("Doctrines", "doctrine")}
-            isFilterPanel={true}
-            filterOptions={{
-                filterType: "doctrine",
-                filterModes: ['all', 'any']
-            }}
-    >
-        <FilterList
-                facetOptions={facets.doctrines}
-                type="doctrine"
-        />
-    </Panel>
+                {#if selectedCoQuotations}
+                    {@render info(
+                        "Most often quoted with (number of shared passages)",
+                        selectedCoQuotations.listed
+                            .map(item => `${item.reference} (${item.count})`)
+                            .join(', ')
+                    )}
+                    {#if selectedCoQuotations.onceOnly > 0}
+                        <p class="details-value italic">
+                            {selectedCoQuotations.onceOnly} other biblical {selectedCoQuotations.onceOnly === 1 ? 'quotation appears' : 'quotations appear'} together with it in only one passage.
+                        </p>
+                    {/if}
+                {/if}
+            {/if}
 
-    <hr />
-
-    <Panel
-            header={generatePanelHeaderWithFilterCount("Biblical works", "reference")}
-            isFilterPanel={true}
-            filterOptions={{
-                filterType: "reference",
-                filterModes: ['any']
-            }}
-    >
-        <FilterList
-                facetOptions={facets.quotedReferences}
-                type="reference"
-        />
-    </Panel>
-
-</div>
-
-<div id="extra-panel">
-    <p class="italic">
-        Nodes: {visibleNodeCount} (total: {graphViewModel.getMetadataForDataset().totalNodes}).
-    </p>
-    <p>
-        Site developed by <a href="https://chc.au.dk" target="_blank"><br />Center for Humanities Computing</a>
-    </p>
+        </Panel>
+        {/if}
+    </div>
 </div>
 
 <style>
     #sigma-container {
         position: absolute;
-        z-index: -1;
-        top: 0;
-        left: 0;
-        width: 100vw;
-        height: 100vh;
-        background-color: white;
+        inset: 0;
+        background-color: var(--graph-background);
     }
 </style>

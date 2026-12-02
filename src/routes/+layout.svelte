@@ -1,25 +1,59 @@
 <script>
  import "$lib/client/assets/styles.css"
  import { resolve } from '$app/paths';
- import { setContext } from "svelte";
- import { CONTEXT } from "$lib/utils/constants.js";
+ import { page } from '$app/state';
 
  let { children } = $props();
 
+ // Set to "true" only by the workflow of the preview repository (orige-networks-preview).
+ // On the official site it is undefined, so nothing below is shown.
+ const isPreview = import.meta.env.VITE_PREVIEW === 'true';
+
+ /** The Explore page (the network) fills the window; the other pages are text pages */
+ let isExplorePage = $derived(page.route.id === '/(main)');
+
+ const links = [
+  { href: resolve('/'), label: 'Explore', routeId: '/(main)' },
+  { href: resolve('/how-to-use'), label: 'How to use', routeId: '/how-to-use' },
+  { href: resolve('/glossaries'), label: 'Glossaries', routeId: '/glossaries' },
+  { href: resolve('/about'), label: 'About', routeId: '/about' }
+ ];
 </script>
 
-<nav>
- <div class="nav-item">
-  <a href={resolve("/")}>Orige.net</a>
+<svelte:head>
+ <link rel="preconnect" href="https://fonts.googleapis.com">
+ <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+ <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
+ {#if isPreview}
+  <meta name="robots" content="noindex, nofollow">
+ {/if}
+</svelte:head>
+
+{#if isPreview}
+ <a class="preview-badge" href="https://ghdr90.github.io/orige-networks/">
+  Preview site · not the official Orige.net
+ </a>
+{/if}
+
+<header class="site-header">
+ <div class="site-brand">
+  <a class="site-title" href={resolve('/')}>Orige.net</a>
+  <span class="site-tagline">Biblical quotations and doctrines in Origen of Alexandria</span>
  </div>
-    <div class="nav-item">
-        <a href={resolve("/glossaries")}>Glossaries</a>
-    </div>
-    <div class="nav-item">
-        <a href={resolve("/how-to-use")}>How to use</a>
-    </div>
- <div class="nav-item">
-  <a href={resolve("/about")}>About</a>
- </div>
-</nav>
+ <nav aria-label="Main" class="site-nav">
+  {#each links as link}
+   <a
+     href={link.href}
+     aria-current={page.route.id === link.routeId ? 'page' : undefined}
+   >{link.label}</a>
+  {/each}
+ </nav>
+</header>
+
+{#if isExplorePage}
+ {@render children()}
+{:else}
+ <main class="content-page">
   {@render children()}
+ </main>
+{/if}

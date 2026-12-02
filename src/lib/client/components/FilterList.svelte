@@ -35,7 +35,8 @@
             options[i].isApplied = queryState.filters.some(f => f.type === type && f.value === options[i].key);
             res.push(options[i]);
         }
-        return res;
+        // Selected items first, so they stay visible at the top of the list
+        return [...res.filter(o => o.isApplied), ...res.filter(o => !o.isApplied)];
     });
 
     let queryState = getContext(CONTEXT.QUERY_STATE);
@@ -92,7 +93,7 @@
 </script>
 
 <div transition:slide={{ axis: "y", duration: 150, delay: 0 }}>
-    <input class="fill" type="text" id={`filter-${type}-text`} placeholder="Search..." bind:value={filterSearchValue}>
+    <input class="fill filter-search" type="text" id={`filter-${type}-text`} placeholder="Find in the list…" bind:value={filterSearchValue}>
     <label for={`filter-${type}-text`} aria-hidden="true" class="support">Search</label>
 
     <div class="filter-options">
@@ -105,7 +106,7 @@
                     onchange={() => {toggleFilter(opt.key)}}
             />
             <label for={`${type}-${opt.key}`}>{opt.key}</label>
-            <span class="text-count small">{opt.count}</span>
+            <span class="text-count">{opt.count}</span>
         </div>
     {/each}
         <!--
@@ -118,23 +119,35 @@
 
 <style>
     .filter-options {
-        max-height: 10em;
-        overflow-y: scroll;
+        max-height: 16em;
+        overflow-y: auto;
+        margin-top: var(--small-gap);
     }
 
     .filter-element {
         display: flex;
-        align-items: baseline;
+        align-items: center;
         gap: 10px;
+        min-height: 2rem;
+    }
+
+    .filter-element > input {
+        accent-color: var(--accent, var(--teal));
+        width: 16px;
+        height: 16px;
+        flex-shrink: 0;
     }
 
     .filter-element > label {
         max-width: 80%;
+        cursor: pointer;
     }
 
     .text-count {
         margin-left: auto;
-        font-style: oblique;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        font-size: 0.85em;
     }
 
     label.support {
