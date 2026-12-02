@@ -93,6 +93,7 @@ class GraphViewModel {
      * @param {string} nodeID
      * @param {Filter[]} filters
      * @param {{ work: string, doctrine: string, reference: string }} filterModes
+     * @param {string|null} doctrineOnly
      * @return {boolean}
      */
     #nodeMatchesFilterList(nodeID, filters, filterModes, doctrineOnly = null) {

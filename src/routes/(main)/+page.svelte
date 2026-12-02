@@ -232,6 +232,13 @@
         && !doctrineSummaryDismissed
     );
 
+    /** "Only one of the two doctrines" is in use (two doctrines selected) */
+    let doctrineOnlyActive = $derived(
+        activeDoctrines.length === 2 && queryState.doctrineOnly && activeDoctrines.includes(queryState.doctrineOnly)
+            ? queryState.doctrineOnly
+            : null
+    );
+
     let doctrineSummary = $derived(
         activeDoctrines.length === 0 || queryState.queryString.trim() !== ''
             ? null
@@ -241,13 +248,6 @@
                 queryState.filters.filter(f => f.type === 'work').map(f => f.value),
                 doctrineOnlyActive
             )
-    );
-
-    /** "Only one of the two doctrines" is in use (two doctrines selected) */
-    let doctrineOnlyActive = $derived(
-        activeDoctrines.length === 2 && queryState.doctrineOnly && activeDoctrines.includes(queryState.doctrineOnly)
-            ? queryState.doctrineOnly
-            : null
     );
 
     /** With exactly two doctrines: how their passages overlap */
