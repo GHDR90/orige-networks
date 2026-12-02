@@ -459,7 +459,7 @@ button, input {
     position: absolute;
     top: 1rem;
     left: 1rem;
-    max-width: 330px;
+    max-width: 360px;
     background: rgba(255, 255, 255, 0.97);
     border: 1px solid var(--line);
     border-radius: 12px;
@@ -484,6 +484,12 @@ button, input {
     font-size: 0.85rem;
     line-height: 1.55;
     color: var(--text);
+}
+
+.welcome-try {
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--ink);
 }
 
 .welcome-figures {

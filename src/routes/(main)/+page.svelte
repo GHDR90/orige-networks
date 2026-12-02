@@ -665,7 +665,11 @@
             <div class="welcome-card">
                 <button type="button" class="close-button" aria-label="Close the introduction" onclick={() => { welcomeDismissed = true; }}>×</button>
                 <h1>Explore how Origen thinks with Scripture</h1>
-                <p>Each dot is a passage of Origen or a biblical verse he quotes. Start from an example:</p>
+                <p>
+                    Each dot is a passage of Origen or a biblical verse he quotes.
+                    Search a verse or a passage, or filter by doctrine, to see the clusters of Scripture behind his theology.
+                </p>
+                <span class="welcome-try">Start from an example:</span>
                 <div class="chip-row">
                     <button type="button" class="chip chip-verse" onclick={() => tryReference('2Tim 3:16')}>2Tim 3:16</button>
                     <button type="button" class="chip chip-passage" onclick={() => tryReference('Princ. 4.2.4')}>Princ. 4.2.4</button>
