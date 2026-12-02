@@ -646,6 +646,60 @@ button, input {
 
 .kicker-verse { color: #A8701F; }
 .kicker-passage { color: #23606C; }
+.kicker-doctrine { color: var(--plum); }
+
+.back-link {
+    display: block;
+    margin: 0 0 0.2rem;
+    padding-right: 2.5rem;
+    text-align: left;
+}
+
+.bar-static { cursor: default; }
+.bar-static:hover { background: none; }
+.bar-work .bar-track { background: #E3EEF0; }
+.bar-work .bar-fill { background: var(--teal); }
+
+/* Active filters (sidebar) */
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    max-width: 100%;
+    min-height: 30px;
+    padding: 0 0.15rem 0 0.6rem;
+    border-radius: 999px;
+    border: 1px solid color-mix(in srgb, var(--accent) 35%, white);
+    background: color-mix(in srgb, var(--accent) 10%, white);
+    font-size: 0.8rem;
+}
+
+.filter-chip-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.filter-chip button {
+    width: 26px;
+    height: 26px;
+    flex-shrink: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--muted);
+    font-size: 1rem;
+    cursor: pointer;
+}
+
+.filter-chip button:hover {
+    background: color-mix(in srgb, var(--accent) 20%, white);
+    color: var(--ink);
+}
+
+.active-filters .chip-row { gap: 0.35rem; }
+.active-filters .switch-hint { margin-top: 0.5rem; }
 
 .details-title {
     font-family: var(--font-serif);

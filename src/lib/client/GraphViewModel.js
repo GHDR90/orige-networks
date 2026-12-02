@@ -347,6 +347,68 @@ class GraphViewModel {
     }
 
     /**
+     * Summary of the passages of Origen tagged with the selected doctrines.
+     * Book filters are ignored here: they select verses, not passages.
+     * @param {string[]} doctrines - Selected doctrines (at least one)
+     * @param {'any'|'all'} mode - Passages tagged with any / all of the doctrines
+     * @param {string[]} works - Selected works of Origen (empty = all works)
+     * @return {{
+     *   passageCount: number,
+     *   verseCount: number,
+     *   verses: { id: string, reference: string, count: number }[],
+     *   works: { work: string, count: number }[],
+     *   coDoctrines: { doctrine: string, count: number }[]
+     * }}
+     */
+    getDoctrineSummary(doctrines, mode, works = []) {
+        const passages = this.graph.filterNodes((id, attributes) => {
+            if (attributes.data.type !== 'main') return false;
+            if (works.length > 0 && !works.includes(attributes.data.work)) return false;
+            const own = this.#getDoctrinesFromNodeID(id);
+            return mode === 'all'
+                ? doctrines.every(d => own.includes(d))
+                : doctrines.some(d => own.includes(d));
+        });
+
+        /** @type {Map<string, number>} */
+        const verseCounts = new Map();
+        /** @type {Map<string, number>} */
+        const workCounts = new Map();
+        /** @type {Map<string, number>} */
+        const coCounts = new Map();
+
+        for (const passageID of passages) {
+            const data = this.graph.getNodeAttribute(passageID, 'data');
+            workCounts.set(data.work, (workCounts.get(data.work) ?? 0) + 1);
+            for (const verseID of this.graph.neighbors(passageID)) {
+                verseCounts.set(verseID, (verseCounts.get(verseID) ?? 0) + 1);
+            }
+            for (const doctrine of this.#getDoctrinesFromNodeID(passageID)) {
+                if (!doctrines.includes(doctrine)) {
+                    coCounts.set(doctrine, (coCounts.get(doctrine) ?? 0) + 1);
+                }
+            }
+        }
+
+        const verses = Array.from(verseCounts, ([id, count]) => ({
+                id,
+                reference: this.graph.getNodeAttribute(id, 'data').reference.trim(),
+                count
+            }))
+            .sort((a, b) => b.count - a.count || a.reference.localeCompare(b.reference, 'en', { numeric: true }));
+
+        return {
+            passageCount: passages.length,
+            verseCount: verseCounts.size,
+            verses,
+            works: Array.from(workCounts, ([work, count]) => ({ work, count }))
+                .sort((a, b) => b.count - a.count || a.work.localeCompare(b.work)),
+            coDoctrines: Array.from(coCounts, ([doctrine, count]) => ({ doctrine, count }))
+                .sort((a, b) => b.count - a.count || a.doctrine.localeCompare(b.doctrine))
+        };
+    }
+
+    /**
      * Finds the node whose reference matches exactly (e.g. "1Cor 1:30" or "Princ. 1.2.8")
      * @param {string} reference
      * @return {string|null} - The node ID, or null when there is no such node
