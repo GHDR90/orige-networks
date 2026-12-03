@@ -32,6 +32,7 @@ if (DEVELOPMENT_MODE && errors.length > 0) {
     }
 }
 
+/** @type {GraphModel} */
 let graphModel;
 
 const GRAPH_FILE_PATH = privateEnvVars.GRAPH_FILE_PATH;

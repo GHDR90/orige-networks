@@ -8,6 +8,8 @@
         startCollapsed = true,
         isFilterPanel = false,
         filterOptions = {},
+        note = null,
+        countTitle = null,
         children
     } = $props();
 
@@ -34,7 +36,7 @@
                 {/if}
                 <span class="panel-title">{header}</span>
                 {#if count !== null}
-                    <span class="count-chip">{count}</span>
+                    <span class="count-chip" title={countTitle}>{count}</span>
                 {/if}
             </button>
         {:else if header.length > 0}
@@ -46,6 +48,9 @@
 
     {#if !isCollapsed}
         <div class="panel-content">
+            {#if note}
+                <p class="panel-note">{note}</p>
+            {/if}
             {@render children()}
         </div>
     {/if}

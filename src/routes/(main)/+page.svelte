@@ -498,6 +498,26 @@
                 // @ts-ignore
                 window.__origenetPreview = { sigma, graph: graphViewModel.graph, queryState, graphViewState, tryReference, tryDoctrine };
             }
+
+            // Links from other pages (e.g. the glossaries): ?doctrine=…&work=…&book=…&q=…
+            // Unknown values are ignored
+            const params = new URLSearchParams(window.location.search);
+            /** @param {{ key: string }[]} list @param {string} value */
+            const known = (list, value) => list.some(f => f.key === value);
+            /** @param {Filter['type']} type @return {(value: string) => Filter} */
+            const toFilter = (type) => (value) => ({ type, value });
+            const linked = [
+                ...params.getAll('doctrine').filter(v => known(facets.doctrines, v)).map(toFilter('doctrine')),
+                ...params.getAll('work').filter(v => known(facets.works, v)).map(toFilter('work')),
+                ...params.getAll('book').filter(v => known(facets.quotedReferences, v)).map(toFilter('reference'))
+            ];
+            if (linked.length > 0) {
+                queryState.filters = linked;
+            }
+            const linkedQuery = params.get('q');
+            if (linkedQuery) {
+                tryReference(linkedQuery);
+            }
         }
     })
 
@@ -835,6 +855,8 @@
                     header={generatePanelHeaderWithFilterCount("Works of Origen", "work")}
                     accent="work"
                     count={facets.works.length}
+                    countTitle="works of Origen in the database"
+                    note="Number next to each work: its passages in the database."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "work",
@@ -851,6 +873,8 @@
                     header={generatePanelHeaderWithFilterCount("Doctrines", "doctrine")}
                     accent="doctrine"
                     count={facets.doctrines.length}
+                    countTitle="doctrines"
+                    note="Number next to each doctrine: the passages tagged with it."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "doctrine",
@@ -867,6 +891,8 @@
                     header={generatePanelHeaderWithFilterCount("Biblical books", "reference")}
                     accent="reference"
                     count={facets.quotedReferences.length}
+                    countTitle="biblical books quoted"
+                    note="Number next to each book: how many times it is quoted in all. A verse quoted in five passages counts five times, so this is higher than the number of passages quoting the book (shown in the summary on the right)."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "reference",
