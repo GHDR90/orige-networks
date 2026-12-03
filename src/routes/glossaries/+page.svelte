@@ -57,10 +57,12 @@
 <div class="guide-layout">
     <nav class="guide-index" aria-label="On this page">
         <p class="guide-index-title">On this page</p>
-        <a href="#definition" class="guide-index-group">Definition of a quotation</a>
-        <a href="#doctrines" class="guide-index-group">Doctrines</a>
-        <a href="#books" class="guide-index-group">Biblical books</a>
-        <a href="#works" class="guide-index-group">Origen’s works</a>
+        <ul>
+            <li><a href="#definition">Definition of a quotation</a></li>
+            <li><a href="#doctrines">Doctrines</a></li>
+            <li><a href="#books">Biblical books</a></li>
+            <li><a href="#works">Origen’s works</a></li>
+        </ul>
     </nav>
 
     <div class="guide-content glossary">

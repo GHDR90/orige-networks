@@ -379,11 +379,14 @@ button, input {
 
 .definition-card > p {
     font-family: var(--font-serif);
+    font-weight: 400;
     font-size: 1.12rem;
     line-height: 1.55;
     color: var(--ink);
     margin: 0 0 0.75rem;
 }
+
+.definition-card strong { font-weight: 600; }
 
 .definition-full summary {
     display: inline-flex;
