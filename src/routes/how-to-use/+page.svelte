@@ -16,27 +16,21 @@
     /** @type {{ id: string, title: string }[]} */
     const guideSections = [];
 
-    // h2 headings get an id, so the side index can link to them
-    md.renderer.rules.heading_open = (tokens, idx, options, env, self) => {
-        const token = tokens[idx];
-        if (token.tag === 'h2') {
-            const title = tokens[idx + 1].content;
-            const id = slugify(title);
-            token.attrSet('id', id);
-        }
-        return self.renderToken(tokens, idx, options);
-    };
-
     // The page has its own title: the guide's first heading is left out
     const guideText = usePage.replace(/^#\s+[^\n]*\n/, '');
+
+    // h2 headings get an id, so the side index can link to them
     const guideTokens = md.parse(guideText, {});
-    guideTokens.forEach((token, i) => {
+    for (let i = 0; i < guideTokens.length; i++) {
+        const token = guideTokens[i];
         if (token.type === 'heading_open' && token.tag === 'h2') {
             const title = guideTokens[i + 1].content;
-            guideSections.push({ id: slugify(title), title });
+            const id = slugify(title);
+            token.attrSet('id', id);
+            guideSections.push({ id, title });
         }
-    });
-    const guideHtml = md.render(guideText);
+    }
+    const guideHtml = md.renderer.render(guideTokens, md.options, {});
 
     const steps = [
         { title: 'Search', text: 'Type a verse (John 1:1) or a passage of Origen (Princ. 1.3.8) in the search box. A complete reference finds only that one; part of a reference (John 1:) finds all those that contain it.' },
