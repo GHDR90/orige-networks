@@ -1,15 +1,12 @@
 # About the project
 
--	How to cite the database
--	Description of Orige.net Project
--	Download the Full Dataset
--	Acknowledgements
+_Orige.net_ is an open-access digital platform that applies Network Analysis to biblical quotations and theological concepts within the works of Origen of Alexandria.
 
 ## How to cite the database
-Hermanin de Reichenfeld, G., Fog, B. V., (2026) _The Orige.net Project: Digital Exploration of Biblical Quotations in Origen of Alexandria's Exegesis_. [https://ghdr90.github.io/orige-networks/](https://ghdr90.github.io/orige-networks/about).
+Hermanin de Reichenfeld, G., Fog, B. V., (2026) _The Orige.net Project: Digital Exploration of Biblical Quotations in Origen of Alexandria's Exegesis_. [https://ghdr90.github.io/orige-networks/](https://ghdr90.github.io/orige-networks/).
 
 ## Description of the Project
-_Orige.net_ is an open-access digital platform that applies Network Analysis to biblical quotations and theological concepts within the works of Origen of Alexandria. Conceived and designed by Dr. [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/) as part of his Marie Skłodowska-Curie fellowship (grant no. 101149891 – Orige.net), the project builds a searchable graph database connecting two types of nodes: 
+Conceived and designed by Dr. [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/) as part of his Marie Skłodowska-Curie fellowship (grant no. 101149891 – Orige.net), the project builds a searchable graph database connecting two types of nodes: 
 
 -	passages from Origen’s works, shown in blue (e.g., Princ. 1.1.1)
 -	referenced biblical quotations, shown in yellow (e.g., John 1:1).
@@ -27,9 +24,8 @@ The aim of the project is to allow scholars to reconstruct Origen’s "textual m
 
 All data have been manually collected and revised by Dr. [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/) and structured in a JSON format. Data collection involved reading all of Origen’s works and manually assigning specific doctrines and biblical quotations to each passage. Grounded in rigorous scholarly practice, this process inevitably reflects a degree of interpretation, as the identification and categorisation of doctrinal elements require informed hermeneutic judgment which embraces the interpretive framework of the scholar who undertakes it.
 
-Collaborations are currently being established between Orige.net and the section of Biblindex project dedicated to Origen. BiblIndex is an index of biblical references found in early Christian literature, both Western and Eastern texts, so far covering the first three centuries, along with part of the following centuries. Further forms of collaboration are under consideration and will implemented shortly. See: [https://www.biblindex.org/en/authors/origenes](https://www.biblindex.org/en/authors/origenes).
-
-The website and codes are developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
+## Publications
+Hermanin de Reichenfeld, G. (2026). “Orige.net: A Network-Based Digital Approach to Quotation Culture and Biblical Exegesis in Origen of Alexandria.” _Open Theology_ 12 (1): 20250075. [https://doi.org/10.1515/opth-2025-0075](https://doi.org/10.1515/opth-2025-0075)
 
 ## Download the Full Dataset
 
@@ -43,15 +39,18 @@ The JSON file with all the entries can be downloaded at the following link:
 
 [https://pure.au.dk/portal/en/datasets/dataset-origenet-json/](https://pure.au.dk/portal/en/datasets/dataset-origenet-json/)
 
-Please note that the data collection is still in progress and therefore the files will be implemented continuously. 
+Please note that the data collection is still in progress and therefore the files will be implemented continuously.
 
-
-## Acknowledgments
-The Orige.net project is funded from the European Union under Horizon Europe research and innovation programme HORIZON-MSCA-2023-PF-01, Marie Sklodowska-Curie grant agreement 101149891. Funded by the European Union. Views and opinions expressed are however those of the author only and do not necessarily reflect those of the European Union or the granting authority. Neither the European Union nor the granting authority can be held responsible for them.
+## People and acknowledgments
+The website and its code were originally designed and developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Since 2026 the platform has been maintained and extended by [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/). Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
 
 I would like to thank Aarhus University’s Centre for Humanities Computing, particularly [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk), who designed and developed the codes and the website, and [Peter Bjerregaard Vahlstrup](https://pure.au.dk/portal/en/persons/imvpbv%40cas.au.dk). A special thanks goes also to Aarhus University’s Department of Theology, particularly to prof. [Anders-Christian Jacobsen](https://pure.au.dk/portal/en/persons/alj%40cas.au.dk).
 
+Collaborations are currently being established between Orige.net and the section of Biblindex project dedicated to Origen. BiblIndex is an index of biblical references found in early Christian literature, both Western and Eastern texts, so far covering the first three centuries, along with part of the following centuries. Further forms of collaboration are under consideration and will implemented shortly. See: [https://www.biblindex.org/en/authors/origenes](https://www.biblindex.org/en/authors/origenes).
+
 Any use of this website and database in connection with scientific work must reference and acknowledge [Center for Humanities Computing](https://chc.au.dk), Aarhus University.
 
-![EN-Funded by the EU-POS](https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde)  ![csm_CHC_logo-turquoise-full-name_de1d69e41b](https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f) 
+## Funding
+The Orige.net project is funded from the European Union under Horizon Europe research and innovation programme HORIZON-MSCA-2023-PF-01, Marie Sklodowska-Curie grant agreement 101149891. Funded by the European Union. Views and opinions expressed are however those of the author only and do not necessarily reflect those of the European Union or the granting authority. Neither the European Union nor the granting authority can be held responsible for them.
 
+![EN-Funded by the EU-POS](https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde)  ![csm_CHC_logo-turquoise-full-name_de1d69e41b](https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f)
