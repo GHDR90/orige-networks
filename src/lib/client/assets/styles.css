@@ -167,6 +167,13 @@ button, input {
     text-align: left;
 }
 
+.panel-note {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--muted);
+    margin: 0 0 0.5rem;
+}
+
 /* ---------- How to use ---------- */
 
 .content-page:has(.guide-layout) {

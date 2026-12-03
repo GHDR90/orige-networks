@@ -855,6 +855,8 @@
                     header={generatePanelHeaderWithFilterCount("Works of Origen", "work")}
                     accent="work"
                     count={facets.works.length}
+                    countTitle="works of Origen in the database"
+                    note="Number next to each work: its passages in the database."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "work",
@@ -871,6 +873,8 @@
                     header={generatePanelHeaderWithFilterCount("Doctrines", "doctrine")}
                     accent="doctrine"
                     count={facets.doctrines.length}
+                    countTitle="doctrines"
+                    note="Number next to each doctrine: the passages tagged with it."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "doctrine",
@@ -887,6 +891,8 @@
                     header={generatePanelHeaderWithFilterCount("Biblical books", "reference")}
                     accent="reference"
                     count={facets.quotedReferences.length}
+                    countTitle="biblical books quoted"
+                    note="Number next to each book: how many times it is quoted in all. A verse quoted in five passages counts five times, so this is higher than the number of passages quoting the book (shown in the summary on the right)."
                     isFilterPanel={true}
                     filterOptions={{
                         filterType: "reference",

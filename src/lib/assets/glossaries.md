@@ -310,7 +310,7 @@ A quotation is a statement that maintains a degree of "otherness," indicating it
 | Homiliae in Exodum | Hom.Exod. |
 | Homiliae in Ezechielem | Hom.Ezech. |
 | Homiliae in Genesim | Hom.Gen. |
-| Homiliae in Isaiam | Hom.Isa. |
+| Homiliae in Isaiam | Hom.Is. |
 | Homiliae in Jeremiam | Hom.Jer. |
 | In Jesu Nave homiliae xxvi | Hom.Jes.Nav. |
 | Homiliae in Job | Hom.Job |
