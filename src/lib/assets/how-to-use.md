@@ -6,7 +6,7 @@
 4.	 Filtering Options
 5.	 Navigating the Network Graph: A Summary
 6.	 Tips & Best Practices
-7.	 Help and Tutorial
+7.	 Help and Tutorials
 
 ## 1. What Can You Do with Orige.net
 
@@ -32,21 +32,23 @@ Example:
 
 ![The network when the site opens](images/how-to-use/01-overview.jpg)
 
-Click on a node to view its label (e.g., Princ. 1.1.1 or John 1:1) and metadata (work, doctrine, etc.). Clicking a node reveals its associated metadata in a panel on the right side of the interface. If you are looking at a biblical node (yellow nodes, e.g. Matt 28:19) the box will show the work it is cited, the doctrines related to the biblical quotation and the Origenian passages where it is referred. 
+Click on a node to view its label (e.g., Princ. 1.1.1 or John 1:1) and its details, which appear in a panel on the right side of the interface. At the top of the panel you see what kind of node it is (biblical verse or passage of Origen), the biblical book or the work of Origen it belongs to, and a short summary. If you are looking at a biblical node (yellow nodes, e.g. Matt 28:19) the panel will show in how many Origenian passages and works it is quoted (e.g. “Quoted in 6 passages of 3 works”), the doctrines related to the biblical quotation, each with the number of passages that carry it, and, further down, the Origenian passages where it is quoted, grouped by work (click on a work to see its passages). 
 
 Example:
 
 ![A biblical verse selected (Matt 28:19), with its details on the right](images/how-to-use/02-verse-selected.jpg)
 
-For biblical nodes, the box also lists the biblical quotations **most often quoted together with it** in the same Origenian passages, with the number of passages they share in brackets (e.g., for 1Cor 1:30: John 14:6 (21), Eph 2:14 (10), John 1:1 (9)…). Only quotations shared by at least two passages are listed; the box indicates how many others appear together with it only once. This shows at a glance which verses Origen habitually associates with the selected one.
+For biblical nodes, the panel also shows the biblical quotations **most often quoted together with it** in the same Origenian passages, as bars with the number of passages they share (e.g., for 1Cor 1:30: John 14:6 21, Eph 2:14 9, John 1:1 9…). Only quotations shared by at least two passages are listed; the panel indicates how many others appear together with it only once. This shows at a glance which verses Origen habitually associates with the selected one.
 
-If you click on a passage from Origen’s works (blue nodes, e.g. Princ. 1.3.8) the box will show you the related doctrines and biblical quotation(s). 
+If you click on a passage from Origen’s works (blue nodes, e.g. Princ. 1.3.8) the panel will show you the related doctrines and the biblical quotation(s) it contains. 
 
 Example:
 
 ![A passage of Origen selected (Princ. 1.3.8), with the verses it quotes](images/how-to-use/03-passage-selected.jpg)
 
 You will also see the related nodes connected through an **edge (a line)**.
+
+Everything in the panel can be clicked: a verse or a passage takes you to that node, and a doctrine shows the network of that doctrine. To close the panel, click on the × at its top right or on an empty area of the graph.
 
 ## 3. Free-Text Search
 
@@ -58,7 +60,7 @@ Here I explain how to use the **free text bar**. Use the search bar at the top t
 -	A work of Origen (e.g., De Principiis)
 -	A specific passage in one of Origen’s work (e.g., Hom.Ps. 76.3.2)
 
-Once you type your search one or more nodes will appear. If you click on the node, a box will appear on the right of your screen with all the related metadata. When you start a search, the switch “**What the results are linked to**” (in the “Show” section of the left column) is turned on automatically: you will see the nodes (biblical passages or work references) related to the ones matching your search. For example, if you search for Hom.Ps. 76.4.1, you will visualise the network of biblical quotations related to that passage. Turn the switch off to see only the nodes matching your search.
+Once you type your search one or more nodes will appear. If you click on the node, a panel will appear on the right of your screen with all its details. When you start a search, the switch “**What the results are linked to**” (in the “Show” section of the left column) is turned on automatically: you will see the nodes (biblical passages or work references) related to the ones matching your search. For example, if you search for Hom.Ps. 76.4.1, you will visualise the network of biblical quotations related to that passage. Turn the switch off to see only the nodes matching your search.
 
 Example:
 
@@ -77,9 +79,9 @@ Example:
 
 In the left column, below the free text search bar, you will find three filter sections named “Works of Origen”, “Doctrines” and “Biblical books”. Here, I explain how to use those filters. You can refine your view using the following filter:
 
--	**Work-based filter**: Select one or more of Origen’s works to see only nodes related to that work (e.g. “Contra Celsum”).
--	**Doctrine filter**: Select one or more doctrinal themes to see only nodes related to that doctrine (e.g. “Merit”). A full list of doctrines and their definition can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries)
--	**Biblical works** filter: Limit to quotations from specific biblical books (e.g. “Revelation”)
+-	**Work-based filter**: Select one or more of Origen’s works to see only the passages of that work and the verses they quote (e.g. “Contra Celsum”).
+-	**Doctrine filter**: Select one or more doctrinal themes to see only the passages tagged with that doctrine and the verses they quote (e.g. “Merit”). A full list of doctrines and their definition can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries)
+-	**Biblical books filter**: Select one or more biblical books to see the passages of Origen that quote them and the verses of those books they quote (e.g. “Revelation”).
 
 Combine the filters to narrow the network to precisely the area you want to examine. When you select more than one doctrine, the selected doctrines appear at the top of the left column under “**Active filters**”, followed by a sentence that lets you choose how to combine them:
 
@@ -92,7 +94,7 @@ Example:
 
 ![Predestination and Foreknowledge combined with “both”](images/how-to-use/06-two-doctrines-all.jpg)
 
-When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined freely – e.g. “Works” with “Doctrines”, “Doctrines” with “Biblical books”, or “Works” with “Biblical books”. The platform then shows the passages of Origen that match all of them (in the selected works, tagged with the selected doctrines, quoting the selected books) and the verses they quote; when a biblical book is selected, only the verses of that book are shown. The panel on the right summarises the selection: how many passages and verses, which doctrines, books, verses and works occur most often. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
+When a filter is active, the switch “What the results are linked to” can be turned on to reveal the nodes directly connected to the filtered subset. Filters may be combined freely – e.g. “Works” with “Doctrines”, “Doctrines” with “Biblical books”, or “Works” with “Biblical books”. The platform then shows the passages of Origen that match all of them (in the selected works, tagged with the selected doctrines, quoting the selected books) and the verses they quote; when a biblical book is selected, only the verses of that book are shown. When filters are active and no node is selected, the panel on the right summarises the selection: how many passages and verses, which doctrines, books, verses and works occur most often. The bars can be clicked to open that doctrine, book or work. With exactly two doctrines, the summary also shows how they overlap: the passages tagged with only the first, with both, and with only the second; click on a part to show only those passages. A further option, “Second-degree links,” allows users to explore an additional layer of connections, thereby mapping broader textual or doctrinal relationships surrounding the initial node.  For the use of this button see above the “free text search section”.
 
 ## 5. Navigating the Network Graph: A Summary
 
@@ -102,7 +104,7 @@ Here you have some schematised summary on how to use the Network graph:
 - Click on a node to highlight its connections:
    - For a **blue node**, you will see which biblical quotations it references.
    - For a **yellow node**, you will see which of Origen’s passages cite it.
--	Use the panel on the right to review metadata: node type (passage vs quotation), work name, doctrine tags, etc.
+-	Use the panel on the right to review the details of the selected node (kind of node, book or work, doctrines, related verses and passages) or, when filters are active, the summary of the selection.
 - For a more precise analysis:
    - Identify nodes with many connections (high centrality) — key passages or quotations.
    - Look for clusters — groups of interconnected passages and quotations around specific doctrines.
@@ -117,7 +119,7 @@ Here you have some schematised summary on how to use the Network graph:
 -	Click a node to see its details and its network; click on an empty area of the graph to deselect it.
 -	Be careful not to misspell references when using the free search bar. The system will not respond to misspelled references. Abbreviations of Origen’s works and biblical books can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical abbreviation follows the following style: John 1:10; Origenian passages abbreviation follows the following: Princ. 2.2.2.
 
-## 6. Help and Tutorials
+## 7. Help and Tutorials
 
 As the project is still under development, video tutorials and presentation of the database will be produced in the upcoming months. Once produced, hyperlinks will be attached in this section. However, if you encounter any issues, please contact me at the following email: [giovanni.hermanin@cas.au.dk](mailto:giovanni.hermanin@cas.au.dk). 
 
