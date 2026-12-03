@@ -33,7 +33,7 @@
     const guideHtml = md.renderer.render(guideTokens, md.options, {});
 
     const steps = [
-        { title: 'Search', text: 'Type a verse (John 1:1) or a passage of Origen (Princ. 1.3.8) in the search box. A complete reference finds only that one; part of a reference (John 1:) finds all those that contain it.' },
+        { title: 'Search', text: 'Type a verse (John 1:1) or a passage of Origen (Princ. 1.3.8) in the search box.' },
         { title: 'Filter', text: 'In the left column, choose one or more works of Origen, doctrines or biblical books. Filters can be combined freely.' },
         { title: 'Explore', text: 'Click a dot to see its details on the right: its doctrines, the passages that quote it, the verses quoted with it.' }
     ];
