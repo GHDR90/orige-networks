@@ -232,15 +232,6 @@ class GraphViewModel {
      * @param {NodeObject} data
      * @return {boolean}
      */
-    /**
-     * Lower case, single spaces, no spaces at the ends
-     * @param {string} str
-     * @return {string}
-     */
-    #normalizeReference(str) {
-        return str.trim().replace(/\s+/g, ' ').toLowerCase();
-    }
-
     #nodeMatchesQueryString(str, data) {
         let lowerStr = str.toLowerCase();
 
@@ -251,6 +242,15 @@ class GraphViewModel {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Lower case, single spaces, no spaces at the ends
+     * @param {string} str
+     * @return {string}
+     */
+    #normalizeReference(str) {
+        return str.trim().replace(/\s+/g, ' ').toLowerCase();
     }
 
     /**
