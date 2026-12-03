@@ -85,7 +85,22 @@
         {#if normalizedQuery === ''}
             <section id="definition" class="glossary-section">
                 <h2>Definition of a quotation</h2>
-                {@html definitionHtml}
+                <div class="definition-card">
+                    <p>
+                        A quotation is a statement that maintains a degree of “otherness”, indicating its origin
+                        in a text perceived as external to the author’s own work. The defining criterion for
+                        determining when Origen is quoting a biblical text is <strong>intentionality</strong>.
+                    </p>
+                    <details class="definition-full">
+                        <summary>
+                            <span class="when-closed">Read the full definition</span>
+                            <span class="when-open">Hide the full definition</span>
+                        </summary>
+                        <div class="definition-text">
+                            {@html definitionHtml}
+                        </div>
+                    </details>
+                </div>
             </section>
         {/if}
 
