@@ -6,7 +6,7 @@
 4.	 Filtering Options
 5.	 Navigating the Network Graph: A Summary
 6.	 Tips & Best Practices
-7.	 Help and Tutorial
+7.	 Help and Tutorials
 
 ## 1. What Can You Do with Orige.net
 
@@ -119,7 +119,7 @@ Here you have some schematised summary on how to use the Network graph:
 -	Click a node to see its details and its network; click on an empty area of the graph to deselect it.
 -	Be careful not to misspell references when using the free search bar. The system will not respond to misspelled references. Abbreviations of Origen’s works and biblical books can be found in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical abbreviation follows the following style: John 1:10; Origenian passages abbreviation follows the following: Princ. 2.2.2.
 
-## 6. Help and Tutorials
+## 7. Help and Tutorials
 
 As the project is still under development, video tutorials and presentation of the database will be produced in the upcoming months. Once produced, hyperlinks will be attached in this section. However, if you encounter any issues, please contact me at the following email: [giovanni.hermanin@cas.au.dk](mailto:giovanni.hermanin@cas.au.dk). 
 
