@@ -51,9 +51,16 @@ class GraphViewModel {
         let results = new Set(this.graph.nodes());
 
         if (trimmedQueryStr.length > 0) {
-            let searchResults = new Set(this.graph.filterNodes((key, attributes) => {
-                return this.#nodeMatchesQueryString(trimmedQueryStr, attributes.data);
-            }));
+            // A complete reference (e.g. "John 1:1") finds only that node;
+            // otherwise every node containing the text (e.g. "John 1:" or "De principiis")
+            const normalized = this.#normalizeReference(trimmedQueryStr);
+            let searchResults = new Set(this.graph.filterNodes((key, attributes) =>
+                attributes.data.reference && this.#normalizeReference(attributes.data.reference) === normalized));
+            if (searchResults.size === 0) {
+                searchResults = new Set(this.graph.filterNodes((key, attributes) => {
+                    return this.#nodeMatchesQueryString(trimmedQueryStr, attributes.data);
+                }));
+            }
             results = results.intersection(searchResults);
         }
 
@@ -235,6 +242,15 @@ class GraphViewModel {
             return true;
         }
         return false;
+    }
+
+    /**
+     * Lower case, single spaces, no spaces at the ends
+     * @param {string} str
+     * @return {string}
+     */
+    #normalizeReference(str) {
+        return str.trim().replace(/\s+/g, ' ').toLowerCase();
     }
 
     /**

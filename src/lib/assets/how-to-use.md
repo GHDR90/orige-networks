@@ -73,7 +73,7 @@ Example:
 ![Heb 1:3 with second-degree links](images/how-to-use/05-second-degree.jpg)
 
 
- **Please note** that the search must perfectly match the text of the reference. You can find abbreviations of Origen’s work and biblical books in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical quotations follow the following quotation style: Abbreviated biblical book + space + chapter + colon + versicule (e.g. Col 1:10); Origen’s work references follow the following: Abbreviated work’s name + full stop + chapter + verses. Chapter and verses are always separated by a full stop (eg. Comm.Jo. 5.7).
+ **Please note** that if you type a complete reference (e.g. John 1:1 or Princ. 1.3.8), only that reference is found; if you type part of a reference or a name (e.g. John 1: or De Principiis), every reference containing that text is found. References must be written in the same form used by the platform. You can find abbreviations of Origen’s work and biblical books in the [Glossaries section](https://ghdr90.github.io/orige-networks/glossaries). Biblical quotations follow the following quotation style: Abbreviated biblical book + space + chapter + colon + versicule (e.g. Col 1:10); Origen’s work references follow the following: Abbreviated work’s name + full stop + chapter + verses. Chapter and verses are always separated by a full stop (eg. Comm.Jo. 5.7).
 
 ## 4. Filtering Options
 
