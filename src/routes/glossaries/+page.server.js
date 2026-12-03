@@ -46,6 +46,7 @@ function tableRows(text) {
 
 /** @type {import('./$types').PageServerLoad} */
 export function load() {
+    /** @type {import('graphology').default} */
     const graph = graphModel.graph;
 
     // Counts from the data: passages per doctrine and per work, passages quoting each book
@@ -53,19 +54,19 @@ export function load() {
     /** @type {Map<string, number>} */ const workCounts = new Map();
     /** @type {Map<string, Set<string>>} */ const bookPassages = new Map();
 
-    graph.forEachNode((id, attributes) => {
+    graph.forEachNode((/** @type {string} */ id, /** @type {any} */ attributes) => {
         if (attributes.data.type !== 'main') return;
         workCounts.set(attributes.data.work, (workCounts.get(attributes.data.work) ?? 0) + 1);
 
         /** @type {Set<string>} */ const doctrines = new Set();
-        graph.forEachEdge(id, (edge, edgeAttributes) => {
+        graph.forEachEdge(id, (/** @type {string} */ edge, /** @type {any} */ edgeAttributes) => {
             for (const doctrine of edgeAttributes.data.doctrines ?? []) doctrines.add(doctrine);
         });
         for (const doctrine of doctrines) {
             doctrineCounts.set(doctrine, (doctrineCounts.get(doctrine) ?? 0) + 1);
         }
 
-        graph.forEachNeighbor(id, (verseID, verseAttributes) => {
+        graph.forEachNeighbor(id, (/** @type {string} */ verseID, /** @type {any} */ verseAttributes) => {
             const book = verseAttributes.data.work;
             const passages = bookPassages.get(book) ?? new Set();
             passages.add(id);

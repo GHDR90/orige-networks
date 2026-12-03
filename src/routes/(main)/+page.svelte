@@ -504,10 +504,12 @@
             const params = new URLSearchParams(window.location.search);
             /** @param {{ key: string }[]} list @param {string} value */
             const known = (list, value) => list.some(f => f.key === value);
+            /** @param {Filter['type']} type @return {(value: string) => Filter} */
+            const toFilter = (type) => (value) => ({ type, value });
             const linked = [
-                ...params.getAll('doctrine').filter(v => known(facets.doctrines, v)).map(value => ({ type: 'doctrine', value })),
-                ...params.getAll('work').filter(v => known(facets.works, v)).map(value => ({ type: 'work', value })),
-                ...params.getAll('book').filter(v => known(facets.quotedReferences, v)).map(value => ({ type: 'reference', value }))
+                ...params.getAll('doctrine').filter(v => known(facets.doctrines, v)).map(toFilter('doctrine')),
+                ...params.getAll('work').filter(v => known(facets.works, v)).map(toFilter('work')),
+                ...params.getAll('book').filter(v => known(facets.quotedReferences, v)).map(toFilter('reference'))
             ];
             if (linked.length > 0) {
                 queryState.filters = linked;
