@@ -521,6 +521,32 @@ button, input {
 
 .glossary-table .abbr { white-space: nowrap; }
 
+.glossary-columns {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 1.5rem;
+    align-items: start;
+}
+
+.glossary-columns .glossary-table { font-size: 0.86rem; }
+
+.glossary-columns .glossary-table td,
+.glossary-columns .glossary-table th { padding: 0.4rem 0.4rem; }
+
+@media (max-width: 760px) {
+    .glossary-columns { grid-template-columns: minmax(0, 1fr); }
+}
+
+.glossary-table .work-missing td { color: var(--muted); }
+
+.glossary-table .table-subheading th {
+    padding-top: 1.1rem;
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
 .visually-hidden {
     position: absolute;
     width: 1px;

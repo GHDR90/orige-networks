@@ -38,6 +38,14 @@
     let books = $derived(data.books.filter(b => matches(b.name, b.abbreviation)));
     let works = $derived(data.works.filter(w => matches(w.name, w.abbreviation)));
 
+    /** Works in the database first; the others only on request (or when searching) */
+    let worksInDatabase = $derived(works.filter(w => w.dataName));
+    let worksNotInDatabase = $derived(works.filter(w => !w.dataName));
+    let showAllWorks = $state(false);
+
+    /** The book list in two columns, read down the first and then the second */
+    let bookColumns = $derived([books.slice(0, Math.ceil(books.length / 2)), books.slice(Math.ceil(books.length / 2))]);
+
     /** Doctrines grouped by first letter */
     let doctrineGroups = $derived.by(() => {
         /** @type {Map<string, typeof data.doctrines>} */
@@ -143,22 +151,28 @@
         <section id="books" class="glossary-section">
             <h2>Biblical books and abbreviations</h2>
             {#if books.length > 0}
-                <table class="glossary-table">
-                    <thead>
-                        <tr><th>Book</th><th>Abbreviation</th><th class="num" title="Passages of Origen quoting the book">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
-                    </thead>
-                    <tbody>
-                        {#each books as book (book.name)}
-                            <tr>
-                                <td>{book.name}</td>
-                                <td class="abbr">{book.abbreviation}</td>
-                                <td class="num">{book.count === null ? '–' : formatNumber(book.count)}</td>
-                                <td>{#if book.dataNames.length > 0}<a class="explore-link" href={exploreLink('book', book.dataNames)}>Explore →</a>{/if}</td>
-                            </tr>
-                        {/each}
-                    </tbody>
-                </table>
-                <p class="details-note">Passages: number of passages of Origen quoting the book (– : not quoted in the current data).</p>
+                <div class="glossary-columns">
+                    {#each bookColumns as column, c (c)}
+                        {#if column.length > 0}
+                            <table class="glossary-table">
+                                <thead>
+                                    <tr><th>Book</th><th><abbr title="Abbreviation">Abbr.</abbr></th><th class="num" title="Passages of Origen quoting the book">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
+                                </thead>
+                                <tbody>
+                                    {#each column as book (book.name)}
+                                        <tr>
+                                            <td>{book.name}</td>
+                                            <td class="abbr">{book.abbreviation}</td>
+                                            <td class="num">{book.count === null ? 'not quoted' : formatNumber(book.count)}</td>
+                                            <td>{#if book.dataNames.length > 0}<a class="explore-link" href={exploreLink('book', book.dataNames)}>Explore →</a>{/if}</td>
+                                        </tr>
+                                    {/each}
+                                </tbody>
+                            </table>
+                        {/if}
+                    {/each}
+                </div>
+                <p class="details-note">Passages: number of passages of Origen quoting the book.</p>
             {:else}
                 <p class="details-note">No book matches the search.</p>
             {/if}
@@ -167,22 +181,36 @@
         <section id="works" class="glossary-section">
             <h2>Origen’s works and abbreviations</h2>
             {#if works.length > 0}
+                {#snippet workRows(/** @type {typeof data.works} */ list)}
+                    {#each list as work (work.abbreviation + work.name)}
+                        <tr class:work-missing={!work.dataName}>
+                            <td>{work.name}</td>
+                            <td class="abbr">{work.abbreviation}</td>
+                            <td class="num">{work.count === null ? '–' : formatNumber(work.count)}</td>
+                            <td>{#if work.dataName}<a class="explore-link" href={exploreLink('work', [work.dataName])}>Explore →</a>{/if}</td>
+                        </tr>
+                    {/each}
+                {/snippet}
                 <table class="glossary-table">
                     <thead>
                         <tr><th>Work</th><th>Abbreviation</th><th class="num">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
                     </thead>
                     <tbody>
-                        {#each works as work (work.abbreviation + work.name)}
-                            <tr>
-                                <td>{work.name}</td>
-                                <td class="abbr">{work.abbreviation}</td>
-                                <td class="num">{work.count === null ? '–' : formatNumber(work.count)}</td>
-                                <td>{#if work.dataName}<a class="explore-link" href={exploreLink('work', [work.dataName])}>Explore →</a>{/if}</td>
-                            </tr>
-                        {/each}
+                        {@render workRows(worksInDatabase)}
                     </tbody>
+                    {#if worksNotInDatabase.length > 0 && (showAllWorks || normalizedQuery !== '')}
+                        <tbody>
+                            <tr class="table-subheading"><th colspan="4">Not yet in the database</th></tr>
+                            {@render workRows(worksNotInDatabase)}
+                        </tbody>
+                    {/if}
                 </table>
-                <p class="details-note">Passages: number of passages of the work in the database (– : not yet in the database).</p>
+                {#if worksNotInDatabase.length > 0 && normalizedQuery === ''}
+                    <button type="button" class="link-button" onclick={() => { showAllWorks = !showAllWorks; }}>
+                        {showAllWorks ? `Show only the ${worksInDatabase.length} works in the database` : `Show all ${data.works.length} works (including ${worksNotInDatabase.length} not yet in the database)`}
+                    </button>
+                {/if}
+                <p class="details-note">Passages: number of passages of the work in the database.</p>
             {:else}
                 <p class="details-note">No work matches the search.</p>
             {/if}
