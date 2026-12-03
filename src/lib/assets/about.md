@@ -42,7 +42,7 @@ The JSON file with all the entries can be downloaded at the following link:
 Please note that the data collection is still in progress and therefore the files will be implemented continuously.
 
 ## People and acknowledgments
-The website and codes are developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
+The website and its code were originally designed and developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Since 2026 the platform has been maintained and extended by [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/). Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
 
 I would like to thank Aarhus University’s Centre for Humanities Computing, particularly [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk), who designed and developed the codes and the website, and [Peter Bjerregaard Vahlstrup](https://pure.au.dk/portal/en/persons/imvpbv%40cas.au.dk). A special thanks goes also to Aarhus University’s Department of Theology, particularly to prof. [Anders-Christian Jacobsen](https://pure.au.dk/portal/en/persons/alj%40cas.au.dk).
 

@@ -911,7 +911,7 @@
         </div>
 
         <p class="sidebar-credit">
-            Site developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University
+            Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University
         </p>
     </aside>
 
