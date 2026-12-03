@@ -1,15 +1,12 @@
 # About the project
 
--	How to cite the database
--	Description of Orige.net Project
--	Download the Full Dataset
--	Acknowledgements
+_Orige.net_ is an open-access digital platform that applies Network Analysis to biblical quotations and theological concepts within the works of Origen of Alexandria.
 
 ## How to cite the database
-Hermanin de Reichenfeld, G., Fog, B. V., (2026) _The Orige.net Project: Digital Exploration of Biblical Quotations in Origen of Alexandria's Exegesis_. [https://ghdr90.github.io/orige-networks/](https://ghdr90.github.io/orige-networks/about).
+Hermanin de Reichenfeld, G., Fog, B. V., (2026) _The Orige.net Project: Digital Exploration of Biblical Quotations in Origen of Alexandria's Exegesis_. [https://ghdr90.github.io/orige-networks/](https://ghdr90.github.io/orige-networks/).
 
 ## Description of the Project
-_Orige.net_ is an open-access digital platform that applies Network Analysis to biblical quotations and theological concepts within the works of Origen of Alexandria. Conceived and designed by Dr. [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/) as part of his Marie Skłodowska-Curie fellowship (grant no. 101149891 – Orige.net), the project builds a searchable graph database connecting two types of nodes: 
+Conceived and designed by Dr. [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/) as part of his Marie Skłodowska-Curie fellowship (grant no. 101149891 – Orige.net), the project builds a searchable graph database connecting two types of nodes: 
 
 -	passages from Origen’s works, shown in blue (e.g., Princ. 1.1.1)
 -	referenced biblical quotations, shown in yellow (e.g., John 1:1).
@@ -30,6 +27,9 @@ All data have been manually collected and revised by Dr. [Giovanni Hermanin de R
 Collaborations are currently being established between Orige.net and the section of Biblindex project dedicated to Origen. BiblIndex is an index of biblical references found in early Christian literature, both Western and Eastern texts, so far covering the first three centuries, along with part of the following centuries. Further forms of collaboration are under consideration and will implemented shortly. See: [https://www.biblindex.org/en/authors/origenes](https://www.biblindex.org/en/authors/origenes).
 
 The website and codes are developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
+
+## Publications
+Hermanin de Reichenfeld, G. (2026). “Orige.net: A Network-Based Digital Approach to Quotation Culture and Biblical Exegesis in Origen of Alexandria.” _Open Theology_ 12 (1): 20250075. [https://doi.org/10.1515/opth-2025-0075](https://doi.org/10.1515/opth-2025-0075)
 
 ## Download the Full Dataset
 
