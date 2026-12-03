@@ -357,6 +357,120 @@ button, input {
     .quick-steps { grid-template-columns: minmax(0, 1fr); }
 }
 
+/* ---------- Glossaries ---------- */
+
+.glossary-search {
+    max-width: 480px;
+    margin: 1.25rem 0 0.5rem;
+}
+
+.glossary-section {
+    margin-top: 2.5rem;
+    scroll-margin-top: calc(var(--header-height) + 1rem);
+}
+
+.letter-bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    margin: 0.75rem 0 1rem;
+    position: sticky;
+    top: var(--header-height);
+    z-index: 2;
+    padding: 0.5rem 0;
+    background: var(--ground);
+}
+
+.letter-bar a {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 30px;
+    height: 30px;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    background: #FFFFFF;
+    color: var(--ink);
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.letter-bar a:hover { border-color: var(--plum); color: var(--plum); }
+
+.letter-heading {
+    font-family: var(--font-serif);
+    font-size: 1.3rem;
+    color: var(--plum);
+    margin: 1.5rem 0 0.25rem;
+    scroll-margin-top: calc(var(--header-height) + 3.5rem);
+}
+
+.doctrine-list { margin: 0; }
+
+.doctrine-item {
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.doctrine-item dt {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+}
+
+.doctrine-name {
+    font-weight: 600;
+    color: var(--ink);
+}
+
+.doctrine-item dd {
+    margin: 0.2rem 0 0;
+    color: var(--text);
+    font-size: 0.95rem;
+}
+
+.explore-link {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #23606C;
+    text-decoration: none;
+    white-space: nowrap;
+}
+
+.explore-link:hover { text-decoration: underline; }
+
+.glossary-table {
+    font-size: 0.92rem;
+    margin-bottom: 0.5rem;
+}
+
+.glossary-table th {
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.glossary-table .num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.glossary-table .abbr { white-space: nowrap; }
+
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
 /* ---------- Explore page ---------- */
 
 .explore {
