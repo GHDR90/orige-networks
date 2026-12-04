@@ -929,6 +929,7 @@
         <p class="sidebar-credit">
             <span class="sidebar-credit-pi">A project by Dr. <a href="https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/" target="_blank" rel="noopener">Giovanni Hermanin de Reichenfeld</a></span>
             Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University.
+            <img class="sidebar-eu" src="https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde" alt="Funded by the European Union">
         </p>
     </aside>
 

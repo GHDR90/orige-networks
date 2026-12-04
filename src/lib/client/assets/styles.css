@@ -1078,6 +1078,13 @@ button, input {
     color: var(--muted);
 }
 
+.sidebar-eu {
+    display: block;
+    height: 28px;
+    width: auto;
+    margin-top: 0.6rem;
+}
+
 .sidebar-credit-pi {
     display: block;
     margin-bottom: 0.35rem;
