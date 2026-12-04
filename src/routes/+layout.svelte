@@ -60,6 +60,7 @@
  <footer class="site-footer">
   <p>
    Funded by the European Union (HORIZON-MSCA-2023-PF-01, grant agreement 101149891).
+   Project PI: Dr. <a href="https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/" target="_blank" rel="noopener">Giovanni Hermanin de Reichenfeld</a>.
    Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University.
    Data under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
   </p>
