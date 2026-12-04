@@ -1,4 +1,5 @@
 <script>
+    import PageIndex from '$lib/client/components/PageIndex.svelte';
     import markdownit from 'markdown-it';
     import usePage from "$lib/assets/how-to-use.md?raw";
 
@@ -17,7 +18,10 @@
     const guideSections = [];
 
     // The page has its own title: the guide's first heading is left out
-    const guideText = usePage.replace(/^#\s+[^\n]*\n/, '');
+    const guideText = usePage
+        .replace(/^#\s+[^\n]*\n/, '')
+        // its numbered list of sections is left out too: the side index replaces it
+        .replace(/^[\s\S]*?(?=^## )/m, '');
 
     // h2 headings get an id, so the side index can link to them
     const guideTokens = md.parse(guideText, {});
@@ -102,8 +106,7 @@
 <svelte:window onkeydown={onKeydown} />
 
 <div class="guide-layout">
-    <nav class="guide-index" aria-label="On this page">
-        <p class="guide-index-title">On this page</p>
+    <PageIndex>
         <a href="#quick-start" class="guide-index-group">Quick start</a>
         <ul>
             {#each recipes as recipe (recipe.id)}
@@ -116,7 +119,7 @@
                 <li><a href="#{section.id}">{section.title}</a></li>
             {/each}
         </ul>
-    </nav>
+    </PageIndex>
 
     <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
     <div class="guide-content" onclick={onGuideClick}>

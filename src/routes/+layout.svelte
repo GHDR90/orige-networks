@@ -57,4 +57,15 @@
  <main class="content-page">
   {@render children()}
  </main>
+ <footer class="site-footer">
+  <p>
+   Funded by the European Union (HORIZON-MSCA-2023-PF-01, grant agreement 101149891).
+   Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University.
+   Data under <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a>.
+  </p>
+  <div class="site-footer-logos">
+   <img src="https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde" alt="Funded by the European Union">
+   <img src="https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f" alt="Center for Humanities Computing, Aarhus University">
+  </div>
+ </footer>
 {/if}

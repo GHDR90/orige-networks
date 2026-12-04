@@ -1,4 +1,5 @@
 <script>
+    import PageIndex from '$lib/client/components/PageIndex.svelte';
     import markdownit from 'markdown-it';
     import aboutPage from "$lib/assets/about.md?raw";
 
@@ -45,14 +46,13 @@
 </script>
 
 <div class="guide-layout">
-    <nav class="guide-index" aria-label="On this page">
-        <p class="guide-index-title">On this page</p>
+    <PageIndex>
         <ul>
             {#each sections as section (section.id)}
                 <li><a href="#{section.id}">{section.heading}</a></li>
             {/each}
         </ul>
-    </nav>
+    </PageIndex>
 
     <div class="guide-content about">
         <h1>{title}</h1>
