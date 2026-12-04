@@ -67,6 +67,9 @@ console.log('---');
 
 export { graphModel }
 
+/** Path of the data file (also offered for download) */
+export const DATA_FILE_PATH = JSON_FILE_PATH;
+
 /**
  * Loads JSON from a file path
  * @param {string} filePath

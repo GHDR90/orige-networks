@@ -468,6 +468,66 @@ button, input {
     vertical-align: middle;
 }
 
+.file-card {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 1.5rem;
+}
+
+.file-name {
+    font-family: var(--font-serif);
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--ink);
+    margin: 0 0 0.2rem;
+}
+
+.file-figures {
+    font-size: 0.92rem;
+    color: var(--ink);
+    margin: 0 0 0.2rem;
+}
+
+.file-card .details-note { margin: 0; }
+
+.file-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+}
+
+.download-button,
+.file-actions .copy-button {
+    display: inline-flex;
+    align-items: center;
+    min-height: 40px;
+    padding: 0 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.download-button {
+    background: var(--teal);
+    color: #FFFFFF;
+    border: 1px solid var(--teal);
+}
+
+.download-button:hover { background: #23606C; }
+
+.fields-table td { vertical-align: top; }
+
+.fields-table code,
+.download p code {
+    font-size: 0.85em;
+    padding: 0.05rem 0.3rem;
+    border-radius: 4px;
+    background: var(--chip);
+}
+
 .letter-bar {
     display: flex;
     flex-wrap: wrap;
