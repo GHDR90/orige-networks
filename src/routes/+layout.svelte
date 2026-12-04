@@ -2,6 +2,7 @@
  import "$lib/client/assets/styles.css"
  import { resolve } from '$app/paths';
  import { page } from '$app/state';
+ import LogoMark from '$lib/client/components/LogoMark.svelte';
 
  let { children } = $props();
 
@@ -38,7 +39,7 @@
 
 <header class="site-header">
  <div class="site-brand">
-  <a class="site-title" href={resolve('/')}>Orige.net</a>
+  <a class="site-title" href={resolve('/')}><LogoMark />Orige<span class="site-title-net">.net</span></a>
   <span class="site-tagline">Biblical quotations and doctrines in Origen of Alexandria</span>
  </div>
  <nav aria-label="Main" class="site-nav">
