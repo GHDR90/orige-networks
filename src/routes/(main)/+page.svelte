@@ -276,6 +276,14 @@
         doctrineOnlyActive ?? (queryState.filterModes.doctrine === 'all' ? 'all' : 'any')
     );
 
+    /** The summary was closed, and would otherwise be shown: offer to reopen it */
+    let canReopenSummary = $derived(
+        doctrineSummaryDismissed
+        && queryState.filters.length > 0
+        && queryState.queryString.trim() === ''
+        && graphViewState.currentSelection === null
+    );
+
     /** Whether the right panel is open (node details or doctrine summary) */
     let detailsPanelOpen = $derived(graphViewState.currentSelection !== null || showDoctrineSummary);
 
@@ -377,6 +385,14 @@
 
     /** The welcome card is shown on an untouched view, until the user closes it */
     let welcomeDismissed = $state(false);
+    /** The introduction was closed, and would otherwise be shown: offer to reopen it */
+    let canReopenWelcome = $derived(
+        welcomeDismissed
+        && queryState.queryString === ''
+        && queryState.filters.length === 0
+        && graphViewState.currentSelection === null
+    );
+
     let showWelcome = $derived(
         !welcomeDismissed
         && queryState.queryString === ''
@@ -924,7 +940,7 @@
                 <h1>Explore how Origen thinks with Scripture</h1>
                 <p>
                     Each dot is a passage of Origen or a biblical verse he quotes.
-                    Search a verse or a passage, or filter by doctrine, to see the clusters of Scripture behind his theology.
+                    Search a verse or a passage, or filter by doctrine, biblical book or work of Origen, to see the clusters of Scripture behind his theology.
                 </p>
                 <span class="welcome-try">Start from an example:</span>
                 <div class="chip-row">
@@ -936,6 +952,17 @@
                     {datasetFigures.passages.toLocaleString('en')} passages · {datasetFigures.works} works · {datasetFigures.doctrines} doctrines
                 </span>
             </div>
+        {/if}
+
+        {#if canReopenWelcome}
+            <button type="button" class="reopen-button reopen-left" onclick={() => { welcomeDismissed = false; }}>
+                <span aria-hidden="true">?</span> About this map
+            </button>
+        {/if}
+        {#if canReopenSummary}
+            <button type="button" class="reopen-button reopen-right" onclick={() => { doctrineSummaryDismissed = false; }}>
+                Show summary <span aria-hidden="true">›</span>
+            </button>
         {/if}
 
         <div class="zoom-controls">
