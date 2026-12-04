@@ -927,7 +927,8 @@
         </div>
 
         <p class="sidebar-credit">
-            Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University
+            <span class="sidebar-credit-pi">A project by Dr. <a href="https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/" target="_blank" rel="noopener">Giovanni Hermanin de Reichenfeld</a>, funded by the European Union.</span>
+            Site originally developed by the <a href="https://chc.au.dk" target="_blank" rel="noopener">Center for Humanities Computing</a>, Aarhus University.
         </p>
     </aside>
 
@@ -950,6 +951,9 @@
                 </div>
                 <span class="welcome-figures">
                     {datasetFigures.passages.toLocaleString('en')} passages · {datasetFigures.works} works · {datasetFigures.doctrines} doctrines
+                </span>
+                <span class="welcome-byline">
+                    A project by Dr. <a href="https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/" target="_blank" rel="noopener">Giovanni Hermanin de Reichenfeld</a>
                 </span>
             </div>
         {/if}

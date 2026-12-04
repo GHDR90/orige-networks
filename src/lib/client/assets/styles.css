@@ -1072,6 +1072,18 @@ button, input {
     color: var(--muted);
 }
 
+.welcome-byline {
+    margin-top: -0.35rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.sidebar-credit-pi {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--text);
+}
+
 .chip-row {
     display: flex;
     flex-wrap: wrap;

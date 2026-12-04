@@ -14,8 +14,8 @@
  const siteUrl = isPreview
   ? 'https://ghdr90.github.io/orige-networks-preview'
   : 'https://ghdr90.github.io/orige-networks';
- const siteDescription = 'Biblical quotations and doctrines in Origen of Alexandria: an open database '
-  + 'to explore, by doctrine, biblical book or work, the passages of Origen and the verses of Scripture they quote.';
+ const siteDescription = 'Explore how Origen of Alexandria reads Scripture: an interactive map linking '
+  + 'his passages, the verses they quote and the doctrines they discuss.';
 
  /** The Explore page (the network) fills the window; the other pages are text pages */
  let isExplorePage = $derived(page.route.id === '/(main)');
