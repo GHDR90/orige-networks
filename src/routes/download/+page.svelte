@@ -1,4 +1,5 @@
 <script>
+    import PageIndex from '$lib/client/components/PageIndex.svelte';
     import markdownit from 'markdown-it';
     import { resolve } from '$app/paths';
     import aboutPage from "$lib/assets/about.md?raw";
@@ -29,15 +30,14 @@
 </script>
 
 <div class="guide-layout">
-    <nav class="guide-index" aria-label="On this page">
-        <p class="guide-index-title">On this page</p>
+    <PageIndex>
         <ul>
             <li><a href="#download-file">The file</a></li>
             <li><a href="#download-licence">Licence and citation</a></li>
             <li><a href="#download-contents">What the file contains</a></li>
             <li><a href="#download-notes">Please note</a></li>
         </ul>
-    </nav>
+    </PageIndex>
 
     <div class="guide-content download">
         <h1>Download the data</h1>
@@ -84,21 +84,23 @@
                 Biblical references follow the format <em>Book Chapter:Verse</em> (e.g. John 1:10);
                 the abbreviations are listed in the <a href={resolve('/glossaries')}>Glossaries</a>.
             </p>
-            <table class="glossary-table fields-table">
-                <thead>
-                    <tr><th>Field</th><th>Type</th><th>Meaning</th><th>Example</th></tr>
-                </thead>
-                <tbody>
-                    {#each fields as field (field.name)}
-                        <tr>
-                            <td><code>{field.name}</code></td>
-                            <td>{field.type}</td>
-                            <td>{field.meaning}</td>
-                            <td>{field.example}</td>
-                        </tr>
-                    {/each}
-                </tbody>
-            </table>
+            <div class="table-scroll">
+                <table class="glossary-table fields-table">
+                    <thead>
+                        <tr><th>Field</th><th>Type</th><th>Meaning</th><th>Example</th></tr>
+                    </thead>
+                    <tbody>
+                        {#each fields as field (field.name)}
+                            <tr>
+                                <td><code>{field.name}</code></td>
+                                <td>{field.type}</td>
+                                <td>{field.meaning}</td>
+                                <td>{field.example}</td>
+                            </tr>
+                        {/each}
+                    </tbody>
+                </table>
+            </div>
         </section>
 
         <section id="download-notes" class="glossary-section">

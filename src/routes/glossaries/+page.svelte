@@ -1,4 +1,5 @@
 <script>
+    import PageIndex from '$lib/client/components/PageIndex.svelte';
     import markdownit from 'markdown-it';
     import { resolve } from '$app/paths';
 
@@ -63,15 +64,14 @@
 </script>
 
 <div class="guide-layout">
-    <nav class="guide-index" aria-label="On this page">
-        <p class="guide-index-title">On this page</p>
+    <PageIndex>
         <ul>
             <li><a href="#definition">Definition of a quotation</a></li>
             <li><a href="#doctrines">Doctrines</a></li>
             <li><a href="#books">Biblical books</a></li>
             <li><a href="#works">Origen’s works</a></li>
         </ul>
-    </nav>
+    </PageIndex>
 
     <div class="guide-content glossary">
         <h1>Glossaries</h1>
@@ -154,21 +154,23 @@
                 <div class="glossary-columns">
                     {#each bookColumns as column, c (c)}
                         {#if column.length > 0}
-                            <table class="glossary-table">
-                                <thead>
-                                    <tr><th>Book</th><th><abbr title="Abbreviation">Abbr.</abbr></th><th class="num" title="Passages of Origen quoting the book">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
-                                </thead>
-                                <tbody>
-                                    {#each column as book (book.name)}
-                                        <tr>
-                                            <td>{book.name}</td>
-                                            <td class="abbr">{book.abbreviation}</td>
-                                            <td class="num">{book.count === null ? 'not quoted' : formatNumber(book.count)}</td>
-                                            <td>{#if book.dataNames.length > 0}<a class="explore-link" href={exploreLink('book', book.dataNames)}>Explore →</a>{/if}</td>
-                                        </tr>
-                                    {/each}
-                                </tbody>
-                            </table>
+                            <div class="table-scroll">
+                                <table class="glossary-table">
+                                    <thead>
+                                        <tr><th>Book</th><th><abbr title="Abbreviation">Abbr.</abbr></th><th class="num" title="Passages of Origen quoting the book">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
+                                    </thead>
+                                    <tbody>
+                                        {#each column as book (book.name)}
+                                            <tr>
+                                                <td>{book.name}</td>
+                                                <td class="abbr">{book.abbreviation}</td>
+                                                <td class="num">{book.count === null ? 'not quoted' : formatNumber(book.count)}</td>
+                                                <td>{#if book.dataNames.length > 0}<a class="explore-link" href={exploreLink('book', book.dataNames)}>Explore →</a>{/if}</td>
+                                            </tr>
+                                        {/each}
+                                    </tbody>
+                                </table>
+                            </div>
                         {/if}
                     {/each}
                 </div>
@@ -191,20 +193,22 @@
                         </tr>
                     {/each}
                 {/snippet}
-                <table class="glossary-table">
-                    <thead>
-                        <tr><th>Work</th><th>Abbreviation</th><th class="num">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
-                    </thead>
-                    <tbody>
-                        {@render workRows(worksInDatabase)}
-                    </tbody>
-                    {#if worksNotInDatabase.length > 0 && (showAllWorks || normalizedQuery !== '')}
+                <div class="table-scroll">
+                    <table class="glossary-table">
+                        <thead>
+                            <tr><th>Work</th><th>Abbreviation</th><th class="num">Passages</th><th><span class="visually-hidden">Explore</span></th></tr>
+                        </thead>
                         <tbody>
-                            <tr class="table-subheading"><th colspan="4">Not yet in the database</th></tr>
-                            {@render workRows(worksNotInDatabase)}
+                            {@render workRows(worksInDatabase)}
                         </tbody>
-                    {/if}
-                </table>
+                        {#if worksNotInDatabase.length > 0 && (showAllWorks || normalizedQuery !== '')}
+                            <tbody>
+                                <tr class="table-subheading"><th colspan="4">Not yet in the database</th></tr>
+                                {@render workRows(worksNotInDatabase)}
+                            </tbody>
+                        {/if}
+                    </table>
+                </div>
                 {#if worksNotInDatabase.length > 0 && normalizedQuery === ''}
                     <button type="button" class="link-button" onclick={() => { showAllWorks = !showAllWorks; }}>
                         {showAllWorks ? `Show only the ${worksInDatabase.length} works in the database` : `Show all ${data.works.length} works (including ${worksNotInDatabase.length} not yet in the database)`}
