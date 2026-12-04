@@ -10,6 +10,13 @@
  // On the official site it is undefined, so nothing below is shown.
  const isPreview = import.meta.env.VITE_PREVIEW === 'true';
 
+ // Link previews need absolute addresses
+ const siteUrl = isPreview
+  ? 'https://ghdr90.github.io/orige-networks-preview'
+  : 'https://ghdr90.github.io/orige-networks';
+ const siteDescription = 'Biblical quotations and doctrines in Origen of Alexandria: an open database '
+  + 'to explore, by doctrine, biblical book or work, the passages of Origen and the verses of Scripture they quote.';
+
  /** The Explore page (the network) fills the window; the other pages are text pages */
  let isExplorePage = $derived(page.route.id === '/(main)');
 
@@ -29,6 +36,17 @@
  {#if isPreview}
   <meta name="robots" content="noindex, nofollow">
  {/if}
+ <meta name="description" content={siteDescription}>
+ <!-- Link previews (WhatsApp, LinkedIn, Bluesky, mail…) -->
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="Orige.net">
+ <meta property="og:title" content="Orige.net">
+ <meta property="og:description" content={siteDescription}>
+ <meta property="og:image" content={`${siteUrl}/og-image.png`}>
+ <meta property="og:image:width" content="1200">
+ <meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="Orige.net logo: biblical quotations and doctrines in Origen of Alexandria">
+ <meta name="twitter:card" content="summary_large_image">
 </svelte:head>
 
 {#if isPreview}
