@@ -27,20 +27,6 @@ All data have been manually collected and revised by Dr. [Giovanni Hermanin de R
 ## Publications
 Hermanin de Reichenfeld, G. (2026). “Orige.net: A Network-Based Digital Approach to Quotation Culture and Biblical Exegesis in Origen of Alexandria.” _Open Theology_ 12 (1): 20250075. [https://doi.org/10.1515/opth-2025-0075](https://doi.org/10.1515/opth-2025-0075)
 
-## Download the Full Dataset
-
-Orige.net is an Open Source project. The application is built as a pre-rendered, static site using Svelte, [SvelteKit](https://svelte.dev/docs/kit/adapter-static), and the static adapter . The graph database is modeled using [Graphology](https://graphology.github.io/) and rendered with [SigmaJS](https://www.sigmajs.org/). The web app requires a JSON file containing all entries that are modelled in the graph.
-
-The entire codebase for the site is available in my Github repo at the following link:
-
-[https://github.com/GHDR90/orige-networks](https://github.com/GHDR90/orige-networks) 
-
-The JSON file with all the entries can be downloaded at the following link:
-
-[https://pure.au.dk/portal/en/datasets/dataset-origenet-json/](https://pure.au.dk/portal/en/datasets/dataset-origenet-json/)
-
-Please note that the data collection is still in progress and therefore the files will be implemented continuously.
-
 ## People and acknowledgments
 The website and its code were originally designed and developed by [Bjarke Vognstrup Fog](https://pure.au.dk/portal/en/persons/bfog@cc.au.dk) at the [Center for Humanities Computing](https://chc.au.dk), Aarhus University. Since 2026 the platform has been maintained and extended by [Giovanni Hermanin de Reichenfeld](https://pure.au.dk/portal/en/persons/giovanni.hermanin%40cas.au.dk/publications/). Please refer to the [How to use the database](https://ghdr90.github.io/orige-networks/how-to-use) page for further instructions and tutorials.
 

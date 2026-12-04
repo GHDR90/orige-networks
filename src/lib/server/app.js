@@ -68,6 +68,14 @@ console.log('---');
 export { graphModel }
 
 /**
+ * Text of the data file, as it is in the repository (also offered for download)
+ * @return {string}
+ */
+export function readDataFileText() {
+    return fs.readFileSync(JSON_FILE_PATH, 'utf-8');
+}
+
+/**
  * Loads JSON from a file path
  * @param {string} filePath
  * @return {*}

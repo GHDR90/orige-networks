@@ -16,7 +16,8 @@
   { href: resolve('/'), label: 'Explore', routeId: '/(main)' },
   { href: resolve('/how-to-use'), label: 'How to use', routeId: '/how-to-use' },
   { href: resolve('/glossaries'), label: 'Glossaries', routeId: '/glossaries' },
-  { href: resolve('/about'), label: 'About', routeId: '/about' }
+  { href: resolve('/about'), label: 'About', routeId: '/about' },
+  { href: resolve('/download'), label: 'Download data', routeId: '/download' }
  ];
 </script>
 
