@@ -2,12 +2,20 @@
  import "$lib/client/assets/styles.css"
  import { resolve } from '$app/paths';
  import { page } from '$app/state';
+ import LogoMark from '$lib/client/components/LogoMark.svelte';
 
  let { children } = $props();
 
  // Set to "true" only by the workflow of the preview repository (orige-networks-preview).
  // On the official site it is undefined, so nothing below is shown.
  const isPreview = import.meta.env.VITE_PREVIEW === 'true';
+
+ // Link previews need absolute addresses
+ const siteUrl = isPreview
+  ? 'https://ghdr90.github.io/orige-networks-preview'
+  : 'https://ghdr90.github.io/orige-networks';
+ const siteDescription = 'Explore how Origen of Alexandria reads Scripture: an interactive map linking '
+  + 'his passages, the verses they quote and the doctrines they discuss.';
 
  /** The Explore page (the network) fills the window; the other pages are text pages */
  let isExplorePage = $derived(page.route.id === '/(main)');
@@ -28,6 +36,17 @@
  {#if isPreview}
   <meta name="robots" content="noindex, nofollow">
  {/if}
+ <meta name="description" content={siteDescription}>
+ <!-- Link previews (WhatsApp, LinkedIn, Bluesky, mail…) -->
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="Orige.net">
+ <meta property="og:title" content="Orige.net">
+ <meta property="og:description" content={siteDescription}>
+ <meta property="og:image" content={`${siteUrl}/og-image.png`}>
+ <meta property="og:image:width" content="1200">
+ <meta property="og:image:height" content="630">
+ <meta property="og:image:alt" content="Orige.net logo: biblical quotations and doctrines in Origen of Alexandria">
+ <meta name="twitter:card" content="summary_large_image">
 </svelte:head>
 
 {#if isPreview}
@@ -38,7 +57,7 @@
 
 <header class="site-header">
  <div class="site-brand">
-  <a class="site-title" href={resolve('/')}>Orige.net</a>
+  <a class="site-title" href={resolve('/')}><LogoMark />Orige<span class="site-title-net">.net</span></a>
   <span class="site-tagline">Biblical quotations and doctrines in Origen of Alexandria</span>
  </div>
  <nav aria-label="Main" class="site-nav">

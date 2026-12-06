@@ -1,7 +1,7 @@
 <script>
     import PageIndex from '$lib/client/components/PageIndex.svelte';
     import markdownit from 'markdown-it';
-    import { resolve } from '$app/paths';
+    import { resolve, asset } from '$app/paths';
     import aboutPage from "$lib/assets/about.md?raw";
 
     let { data } = $props();
@@ -36,6 +36,7 @@
             <li><a href="#download-licence">Licence and citation</a></li>
             <li><a href="#download-contents">What the file contains</a></li>
             <li><a href="#download-notes">Please note</a></li>
+            <li><a href="#download-logo">Logo</a></li>
         </ul>
     </PageIndex>
 
@@ -110,6 +111,20 @@
                 <li>Doctrines and quotations were assigned manually by one scholar and reflect his interpretive judgment.</li>
                 <li>The source code of the site is available on <a href="https://github.com/GHDR90/orige-networks" target="_blank" rel="noopener">GitHub</a>.</li>
             </ul>
+        </section>
+
+        <section id="download-logo" class="glossary-section">
+            <h2>Logo</h2>
+            <p>For presentations, posters and publications that mention Orige.net.</p>
+            <div class="definition-card file-card">
+                <div class="file-info">
+                    <p class="file-name">orige-net-logo.zip</p>
+                    <p class="file-figures">Mark and logo with the name · SVG and PNG · light and dark backgrounds</p>
+                </div>
+                <div class="file-actions">
+                    <a class="download-button" href={asset('/orige-net-logo.zip')} download>Download ZIP</a>
+                </div>
+            </div>
         </section>
     </div>
 </div>

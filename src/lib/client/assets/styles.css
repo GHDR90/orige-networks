@@ -112,6 +112,19 @@ button, input {
     text-decoration: none;
 }
 
+.site-title-net {
+    color: var(--teal);
+}
+
+/* The mark sits on the text baseline, slightly taller than the capitals */
+.site-title .logo-mark {
+    display: inline-block;
+    width: 1.5em;
+    height: 1.5em;
+    margin-right: 0.3em;
+    vertical-align: -0.38em;
+}
+
 .site-tagline {
     font-size: 0.85rem;
     color: var(--muted);
@@ -1057,6 +1070,25 @@ button, input {
 .welcome-figures {
     font-size: 0.75rem;
     color: var(--muted);
+}
+
+.welcome-byline {
+    margin-top: -0.35rem;
+    font-size: 0.75rem;
+    color: var(--muted);
+}
+
+.sidebar-eu {
+    display: block;
+    height: 28px;
+    width: auto;
+    margin-top: 0.6rem;
+}
+
+.sidebar-credit-pi {
+    display: block;
+    margin-bottom: 0.35rem;
+    color: var(--text);
 }
 
 .chip-row {
