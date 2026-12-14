@@ -39,4 +39,4 @@ Any use of this website and database in connection with scientific work must ref
 ## Funding
 The Orige.net project is funded from the European Union under Horizon Europe research and innovation programme HORIZON-MSCA-2023-PF-01, Marie Sklodowska-Curie grant agreement 101149891. Funded by the European Union. Views and opinions expressed are however those of the author only and do not necessarily reflect those of the European Union or the granting authority. Neither the European Union nor the granting authority can be held responsible for them.
 
-![EN-Funded by the EU-POS](https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde)  ![csm_CHC_logo-turquoise-full-name_de1d69e41b](https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f)
+![EN-Funded by the EU-POS](https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde)  ![Aarhus University](images/au-logo.svg)  ![csm_CHC_logo-turquoise-full-name_de1d69e41b](https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f)

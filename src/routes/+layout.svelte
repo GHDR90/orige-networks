@@ -1,6 +1,6 @@
 <script>
  import "$lib/client/assets/styles.css"
- import { resolve } from '$app/paths';
+ import { resolve, asset } from '$app/paths';
  import { page } from '$app/state';
  import LogoMark from '$lib/client/components/LogoMark.svelte';
 
@@ -85,6 +85,7 @@
   </p>
   <div class="site-footer-logos">
    <img src="https://github.com/user-attachments/assets/c17a0944-274e-4e30-a3f4-3910f6c4cdde" alt="Funded by the European Union">
+   <img src={asset('/images/au-logo.svg')} alt="Aarhus University">
    <img src="https://github.com/user-attachments/assets/3dad5317-aae2-4e7f-9bb8-8c9475c7f53f" alt="Center for Humanities Computing, Aarhus University">
   </div>
  </footer>

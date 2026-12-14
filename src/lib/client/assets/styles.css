@@ -546,9 +546,9 @@ button, input {
 
 .about img {
     display: inline-block;
-    max-height: 90px;
+    max-height: 50px;
     width: auto;
-    margin: 1rem 1.5rem 0 0;
+    margin: 1rem 1.25rem 0 0;
     vertical-align: middle;
 }
 
@@ -1078,11 +1078,19 @@ button, input {
     color: var(--muted);
 }
 
-.sidebar-eu {
+.sidebar-logos {
+    display: flex;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-top: 0.6rem;
+}
+
+.sidebar-logos img {
     display: block;
     height: 28px;
     width: auto;
-    margin-top: 0.6rem;
+    min-width: 0;
 }
 
 .sidebar-credit-pi {
